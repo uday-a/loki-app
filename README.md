@@ -1,96 +1,56 @@
-# Loki (Local Toolkit)
+<p align="center">
+  <img src="Resources/AppIcon-1024.png" width="120" alt="Loki icon">
+</p>
 
-> **Loki ("Local Toolkit") is a 100% on-device macOS toolkit — Writing, Voice Dictation, Keep Awake, Clipboard History, Windows, and Prompts — that operates directly at your typing caret with zero external data processing, zero cloud APIs, and zero telemetry (crash reports aside, which you can turn off).**
+<h1 align="center">Loki</h1>
 
----
+<p align="center">
+  <b>A local toolkit for your Mac.</b><br>
+  Writing help, voice dictation, clipboard history, window snapping and more, at your typing caret.<br>
+  Your text and voice stay on your Mac.
+</p>
 
-## Why Loki Instead of Grammarly or Wispr Flow?
+<p align="center">
+  <a href="https://github.com/uday-a/loki-app/releases/latest"><img src="https://img.shields.io/github/v/release/uday-a/loki-app?label=download&color=2ea44f" alt="Download the latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B%20·%20Apple%20Silicon-black" alt="macOS 14 or later, Apple Silicon">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/uday-a/loki-app" alt="MIT licence"></a>
+  <a href="https://github.com/sponsors/uday-a"><img src="https://img.shields.io/badge/sponsor-%E2%99%A5-ea4aaa?logo=githubsponsors&logoColor=white" alt="Support Loki"></a>
+</p>
 
-| Capability | Grammarly / Wispr Flow | **Loki (Local Toolkit)** |
+<p align="center">
+  <a href="https://lokiapp.app">Website</a> ·
+  <a href="https://github.com/uday-a/loki-app/releases/latest">Download</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="https://github.com/uday-a/loki-app/issues">Report a problem</a>
+</p>
+
+<p align="center">
+  <img src=".github/assets/dashboard.png" width="880" alt="Loki's dashboard">
+</p>
+
+## What's inside
+
+| Module | What it does | Shortcut |
 | :--- | :--- | :--- |
-| **Where Your Data Goes** | Streams your keystrokes, documents, and raw microphone voice audio to remote cloud servers | **100% On-Device.** Your text, voice and copies never leave your Mac (only crash reports do, and you can turn them off). Works completely offline (airplane mode, air-gapped networks) |
-| **Screen-Context-Aware Dictation + 2-Pass On-Device LLM** | Wispr Flow sends audio + context to cloud LLMs | **Two-Stage On-Device Pipeline:**<br>1. **On-Device Screen Context (`ScreenContext`):** Reads visible vocabulary from the active window on-device (never password fields) so technical jargon, variable names, and teammates' names are recognized accurately.<br>2. **On-Device Speech + Second-Pass On-Device LLM:** Apple's on-device `SpeechAnalyzer` / `SFSpeechRecognizer` transcribes your voice instantly, then (when Cleanup is enabled) passes the raw transcript + screen vocabulary through your **on-device LLM (`Gemma 4` / `Apple Intelligence`)** to strip filler words (`um`, `uh`), fix grammar, and match exact on-screen spelling — guarded by `isFaithfulCleanup` so it never hallucinates or answers questions |
-| **Code, Links & Mention Protection** | Often mangles `@mentions`, `#channels`, URLs, or inline code | **Cryptographic-Grade Span Masking (`ProtectedText`):** Before any rewrite, URLs, emails, `@mentions`, `#channels`, inline `` `code` ``, and fenced code blocks are masked as `⟦n⟧` placeholders so the model never sees or alters them. If any placeholder is dropped, the rewrite is refused |
-| **Memory & CPU Footprint** | Always-on Electron/background daemons consuming hundreds of MBs of RAM and continuous CPU | **On-Demand Module & Engine Architecture:** Native Swift + AppKit (`~31 MB` RSS, `0.0–0.4%` idle CPU). Disable any module and its timers, event taps, and observers are completely torn down. Turn off Writing and Voice Cleanup and the on-device model process ends (`0 MB` model RAM) |
-| **Subscription Cost** | $12–$30 / month per tool | **Free, open, and 100% yours on your Mac** |
+| **Writing** *(beta)* | Rewrite or fix the text you're typing, in place, from any app. | Tap `Right ⌥` for suggestions, double-tap for a quick fix |
+| **Voice** | Dictate at the caret. Speech recognition runs on your Mac. | Hold `Right ⌘` to talk, double-tap for hands-free |
+| **Keep Awake** | Stop your Mac from sleeping: for a while, until a time, while an app runs, or while an AI coding agent is working. | `⌥K` *(opt-in)* |
+| **Clipboard** | Searchable copy history for text, images, files and colours. | `⌥V` |
+| **Windows** | Snap and tile windows from a picker, shortcuts, or by dragging to a screen edge. | `⌥W` |
+| **Prompts** | A library of saved prompts, pasted at the caret. | `⌥P` |
+| **Redact** *(beta)* | Hides API keys and tokens from what Claude Code and Codex send. | |
 
----
+Plus utilities: App Manager, Disk Analyzer, System Stats, Power and Dev Monitor.
 
-## System Requirements
+Every module has its own switch, and off means off: its timers, key listeners and memory go away. Every shortcut can be changed in Settings.
 
-| Requirement | **Minimum** | **Recommended (Suggested)** |
-| :--- | :--- | :--- |
-| **Processor** | Apple Silicon **M1** | Apple Silicon **M2 / M3 / M4** (Pro / Max or base) |
-| **Unified Memory (RAM)** | **8 GB** (using built-in *Apple Intelligence* or *Gemma 4 E2B 4-bit*, which uses `~2.8 GB RAM` only while Writing or Voice Cleanup is active) | **16 GB+** (effortlessly keeps *Gemma 4 E2B* `~2.8 GB` or *Gemma 4 E4B* `~4.5 GB` resident in unified memory alongside heavy IDEs) |
-| **macOS Version** | **macOS 14.0 (Sonoma)** or later | **macOS 26.0 (Tahoe)** or later (unlocks zero-overhead built-in `FoundationModels` *Apple Intelligence* and `SpeechAnalyzer` on the Apple Neural Engine) |
-| **Disk Space** | **~50 MB** (app only, using built-in *Apple Intelligence*) or **~2.3 GB** (with *Gemma 4 E2B 4-bit* cached) | **~5.5 GB** free (to cache both *Gemma 4 E2B 4-bit* and *Gemma 4 E4B 4-bit* in `~/.cache/huggingface/hub`) |
+## Why Loki
 
----
-
-## Six On-Device Modules (Enable Only What You Need)
-
-Every module in Loki has an independent master switch. **Off means truly off** — zero background timers, zero event taps, zero memory overhead:
-
-### 1. Writing (`⌥Space`, `Right ⌥` tap / double-tap)
-- **Caret-Anchored Rephrase Card (`⌥Space`, `⌥\`, `⌘⇧G`):** Opens a non-activating translucent card right at your typing cursor without stealing window focus.
-- **Right ⌥ Gestures:**
-  - **Single-tap `Right ⌥`:** Shows one ready rewrite per tone (*Fix & Polish*, *Professional*, *Concise*, *Casual*) at the caret.
-  - **Double-tap `Right ⌥`:** Instant in-place grammar & typo quick-fix with verified target-range checking (`verifiedTargetRange`).
-- **Floating Field Icon:** Sits just outside your preferred corner of any focused text field (`Bottom-Right`, `Bottom-Left`, `Top-Right`, `Top-Left`, or `Next to Cursor`); automatically ignores read-only views (`Terminal`, `Console`, `<textarea readonly>`) and password fields.
-
-### 2. Voice Dictation (`Right ⌘` hold / double-tap, `⌥D`)
-- **Hold `Right ⌘` to talk**, release to insert at the caret; or **double-tap `Right ⌘`** for hands-free dictation.
-- **Dedicated Built-In Mic Pipeline (`MicrophoneCapture`):** Binds directly to the Mac's built-in microphone via `AVCaptureSession` on a dedicated serial queue so Bluetooth headphones (AirPods) are never forced into low-quality HFP call audio.
-- **Auto-Mute Speaker Playback (`OutputMuter`):** Automatically mutes active speaker audio while dictating so music or videos aren't transcribed, and restores volume on release (with crash-recovery unmute on next launch).
-- **Screen-Context Vocabulary + Optional On-Device LLM Second Pass:** Biases speech recognition toward names and terms visible in your active window, then optionally polishes grammar and strips filler words using your on-device model.
-
-### 3. Keep Awake (`⌥K`, `loki://keep-awake/…`)
-- **Zero-Process IOKit Power Assertions:** Holds `PreventUserIdleSystemSleep` (`-i`) and `PreventUserIdleDisplaySleep` (`-d`, automatically dropped while the screen is locked so the display can sleep while background jobs keep running).
-- **Smart Sessions & Rules:** Keep awake *Indefinitely*, for *15m – 8h*, *Until a clock time*, *While an app runs*, *When an external display is connected*, *On power adapter*, or **While an AI agent is working** (automatically detects active turns in **Claude Code** and **Codex**).
-- **Closed-Lid Mode ("Keep awake when lid is closed"):** Optional one-time authorized helper (`/etc/sudoers.d/loki-keepawake`) that keeps background tasks and AI agents running even with the MacBook lid closed, backed by **three automatic safety stops**:
-  1. **Thermal Protection:** Stops immediately (`Stopped · Mac running hot`) and restores normal sleep if `ProcessInfo.thermalState` reaches `.serious` or `.critical`.
-  2. **Battery Floor & Low Power Mode:** Stops automatically when battery hits your floor (default `10%`) or enters Low Power Mode on battery.
-  3. **Quit & Crash Fail-Safe:** Resets `pmset -a disablesleep 0` on app quit and on launch whenever Keep Awake is not holding lid sleep.
-
-### 4. Clipboard History (`⌥V`)
-- **Non-Activating Caret Popup (`⌥V`):** Type to search, `↑↓` (`⌃N`/`⌃P`) to select, `Return` to paste (`⇧Return` plain text, `⌥Return` copy only), `⌘1–9` quick-paste, `⌘P` pin, two-step `⌥⌫` delete, and **`⌥1–4` to rewrite any copied text in a tone on-device** before pasting.
-- **Rich Formats & Deduplicated Blob Store:** Captures plain text, RTF/HTML, images, files, and hex colors.
-
-### 5. Windows (`⌥W`, `⌃⌥` shortcuts, screen-edge drag)
-- **Visual Layout Picker (`⌥W`):** Opens a non-activating floating layout grid where a single key (`←`, `→`, `↑`, `↓`, `↩`, `A`, `C`, `⌫`, `1–9`, `[`, `]`) or click snaps the active window.
-- **17 Layouts, Split Gaps & Cycling:** Halves (with 2.5s repeated-press cycling `1/2 → 2/3 → 1/3`), quarters, thirds, two-thirds, maximize, almost maximize, center, restore, and multi-display moves with configurable outer/inner split gaps (`0–16 pt`) and screen-edge drag-to-snap.
-
-### 6. Prompts (`⌥P`)
-- **Saved Prompt Library & Caret Popup (`⌥P`):** Save reusable prompts by category (*Coding*, *Review*, *Writing*, *Analysis*, *General*), pin favorites, and press `⌥P` in any app to search and paste directly at your typing caret (`↩` paste, `⌥↩` copy, `⌘1–9` quick-paste, `⌘P` pin, two-step `⌥⌫` delete).
-
----
-
-## Security & Privacy Architecture
-
-1. **100% On-Device Inference:** All model inference runs on your Mac, in Loki's own model process (Apple Silicon MLX via mlx-swift) or macOS `FoundationModels`. Zero external network requests and zero telemetry, except crash reports: when Loki or its model process crashes, official builds send the crash details (never your text) to Sentry; builds you make from source send nothing. Turn it off in Settings › About Loki.
-2. **Password & Secret Exclusion:**
-   - `AccessibilityService.isSecureField` strictly blocks reading or decorating any `AXSecureTextField`.
-   - `ClipboardCapture` automatically skips concealed/transient pasteboard items (`org.nspasteboard.ConcealedType`, `TransientType`, `AutoGeneratedType`) and copies made inside password managers (**1Password**, **Apple Passwords**, **Keychain Access**, **Bitwarden**, **KeePassXC**, **LastPass**, **Dashlane**, **Enpass**, **NordPass**).
-3. **Owner-Only Storage (`0o600` / `0o700`) & Backup Exclusion:**
-   - `~/Library/Application Support/Loki/` is created with `0o700` permissions.
-   - Both `history.json` and `clipboard.json` (plus `Clipboard/` blobs) are written with `0o600` owner-only permissions and `isExcludedFromBackup = true` so sensitive history is never swept into Time Machine or cloud backups.
-4. **Transparent Permissions Page:** A dedicated **Permissions** page in the main window shows live grant status for *Accessibility*, *Microphone*, *Speech Recognition*, and the optional *Closed-Lid Sleep Helper*, explaining both **why each permission is needed** and its **on-device privacy boundary**.
-
----
-
-## On-Device Models
-
-Open **Loki → Models** to download, switch, or remove models with one click:
-
-| Model | Download Size | Unified Memory | Best For |
-| :--- | :--- | :--- | :--- |
-| **Apple Intelligence (On-Device)** | Built-in (`0 GB`) | System Shared | Zero-download, zero-RAM-overhead rewrites on macOS 26+ |
-| **Gemma 4 E2B Instruct (4-bit)** | `3.6 GB` | `~2.8 GB RAM` | **Recommended** · Fast, accurate grammar fixes and tone rewrites |
-| **Gemma 4 E4B Instruct (4-bit)** | `5.2 GB` | `~4.5 GB RAM` | **High Reasoning** · Deeper nuance for longer passages on 16 GB+ Macs |
-
-> **Automatic Memory Management:** Loki's model process starts when you start typing (or select text, dictate with cleanup, or ask for a rewrite) and ends after 10 minutes unused, giving back about 2.7 GB. It doesn't start while macOS is short of memory. While it loads, Apple Intelligence answers (when your Mac has it), so rewrites don't wait; without it, the first rewrite after a break waits a few seconds. Turning off both **Writing** and **Voice Cleanup** stops it right away. To keep it loaded all the time instead, turn off **Free memory when unused** on the Models page.
-
----
+- **It runs on your Mac.** Writing and Voice use a model on your Mac (Gemma through Apple's MLX, or Apple Intelligence). They work offline.
+- **It works where you type.** Loki opens at your caret in any app and never takes focus away from what you're writing.
+- **It leaves links and code alone.** URLs, emails, @mentions, #channels and code are hidden from the model before a rewrite. If one would be lost, the rewrite is refused.
+- **It's light.** A native Swift app, about 31 MB of memory and close to 0% CPU when idle. The model loads when you start typing and unloads after 10 minutes unused.
+- **It's free and open.** MIT licence, no account, no subscription.
 
 ## Install
 
@@ -99,23 +59,61 @@ Open **Loki → Models** to download, switch, or remove models with one click:
 3. This beta isn't notarized by Apple yet, so macOS blocks the first open. Open it once with right-click › **Open**, or go to System Settings › Privacy & Security and choose **Open Anyway**.
 4. Allow Accessibility when Loki asks. It needs this to read and replace the text at your caret.
 
-## Updates
+**Updates.** Loki checks this repository's latest release for new versions. On the second launch it asks before checking on its own; you can change that or check by hand in Settings › About, or from the menu bar icon. An update check downloads a small file from GitHub and nothing else.
 
-Loki checks this repository's latest release for new versions. On the second launch it asks before checking on its own; you can change that or check by hand in Settings › About, or from the menu bar icon. An update check downloads a small file from GitHub and nothing else.
+## Requirements
 
-## Quick Start
+| | Minimum | Recommended |
+| :--- | :--- | :--- |
+| **Mac** | Apple Silicon (M1) | M2 or later |
+| **Memory** | 8 GB | 16 GB or more |
+| **macOS** | 14 Sonoma | 26 Tahoe (adds Apple Intelligence and the newer speech engine) |
+| **Disk** | About 50 MB with Apple Intelligence | About 5.5 GB with both Gemma models |
+
+## Models
+
+Open **Loki › Models** to download, switch or remove a model.
+
+| Model | Download | Memory | Best for |
+| :--- | :--- | :--- | :--- |
+| **Apple Intelligence** | Built in | Shared with macOS | No download, macOS 26 or later |
+| **Gemma 4 E2B (4-bit)** | 3.6 GB | About 2.8 GB | Recommended · fast grammar fixes and tone rewrites |
+| **Gemma 4 E4B (4-bit)** | 5.2 GB | About 4.5 GB | Longer passages on Macs with 16 GB or more |
+
+The model starts when you start typing, select text, or dictate with cleanup, and ends after 10 minutes unused, giving back about 2.7 GB. It doesn't start while macOS is short of memory. While it loads, Apple Intelligence answers when your Mac has it. To keep the model loaded all the time, turn off **Free memory when unused** on the Models page.
+
+## Privacy
+
+- **On your Mac.** Writing and Voice run on your Mac. No text, audio or clipboard content is sent anywhere.
+- **Crash reports only.** When Loki or its model process crashes, official builds send the crash details, never your text, to Sentry. Turn it off in Settings › About Loki. Builds you make from source send nothing.
+- **Passwords are skipped.** Loki never reads password fields, and Clipboard skips copies marked as secret and copies made in password managers.
+- **Your data is yours.** History, clipboard and saved prompts live in `~/Library/Application Support/Loki`, readable only by your user and left out of backups.
+- **Nothing hidden.** The Permissions page shows what Loki has been granted and why it needs each one. No accounts, no ads, no analytics.
+
+## Build from source
+
+You need a Mac with Apple Silicon, Xcode's command line tools and, for the release bundle, Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).
 
 ```bash
-# Build and launch the signed release app bundle (Loki.app).
-# Your own build sends no crash reports: it has no Sentry DSN unless you set SENTRY_DSN.
+git clone https://github.com/uday-a/loki-app.git
+cd loki-app
+
+# Release build → Loki.app. Your own build sends no crash reports.
 ./scripts/build_app.sh
 open Loki.app
+```
 
-# Run the full test suite (Swift Testing)
+For development:
+
+```bash
+swift build          # debug build, also builds the model process
+swift run Loki       # run from source
+
+# Tests (Swift Testing)
 swift test -Xswiftc -load-plugin-library -Xswiftc /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing/libTestingMacros.dylib
 ```
 
----
+The code is one Swift package: the app in `Sources/Loki` (shared pieces in `Core/`, one folder per module in `Modules/`), the model process in `Sources/LokiModel`, the grammar rules in `Sources/LokiGrammar`, and the fan control helper in `Sources/LokiFanHelper`.
 
 ## Removing Loki
 
@@ -126,7 +124,7 @@ Dragging Loki to the Trash leaves a few things behind. To remove all of it:
 3. Remove what is left:
 
 ```bash
-# Your data: history, clipboard, snippets, settings, saved secrets
+# Your data: history, clipboard, prompts, settings, saved secrets
 rm -rf ~/Library/Application\ Support/Loki ~/.loki
 defaults delete com.uday.loki
 
@@ -142,25 +140,17 @@ sudo rm -f /etc/sudoers.d/loki-keepawake
 
 Downloaded models live in `~/.cache/huggingface/hub` (folders starting `models--`). Other apps may use the same folder, so delete only the models you got through Loki.
 
----
+## Support Loki
 
-## Default Shortcuts (All Rebindable in Settings)
+Loki is free and stays free. If it saves you time, you can help keep it going:
 
-| Shortcut | Action |
-| :--- | :--- |
-| **`Right ⌥` tap / double-tap** | Tap: tone suggestions at caret · Double-tap: instant in-place grammar fix |
-| **`Right ⌘` hold / double-tap** | Hold: push-to-talk voice dictation · Double-tap: hands-free dictation |
-| **`⌥V`** | Open Clipboard History popup at the caret (`⌥1–4` rewrites item in a tone) |
-| **`⌥W`** | Open Window Layout Picker HUD (`⌃⌥` direct tiling shortcuts also enabled) |
-| **`⌥P`** | Open Saved Prompts popup at the caret (`⌘1–9` quick-paste, `⌘P` pin) |
-| **`⌥Space`** *(opt-in)* | Open the Rephrase Card at the caret |
-| **`⌥D`** *(opt-in)* | Start / stop voice dictation |
-| **`⌥K`** *(opt-in)* | Toggle Keep Awake on / off |
+<a href="https://github.com/sponsors/uday-a"><img src="https://img.shields.io/badge/Sponsor%20Loki-on%20GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor Loki on GitHub"></a>
 
+A star on this repository, a bug report or an idea in [Issues](https://github.com/uday-a/loki-app/issues) helps just as much.
 
 ## Acknowledgements
 
-Loki is built on these open-source projects. The app lists all of them with their licence texts in Settings › About Loki › Open-source licences (`Resources/Acknowledgements.txt`, completed with every package's licence at build time).
+Loki is built on these open-source projects. The app lists all of them with their licence texts in Settings › About Loki › Open-source licences.
 
 - [MLX Swift](https://github.com/ml-explore/mlx-swift) and [MLX Swift LM](https://github.com/ml-explore/mlx-swift-lm) by Apple · MIT
 - [swift-transformers](https://github.com/huggingface/swift-transformers) and [swift-huggingface](https://github.com/huggingface/swift-huggingface) by Hugging Face · Apache 2.0
@@ -171,5 +161,7 @@ Loki is built on these open-source projects. The app lists all of them with thei
 ## License
 
 [MIT](LICENSE) © 2026 [Uday](https://github.com/uday-a)
+
+The Loki name and icon are not covered by the MIT licence. Modified versions must use a different name and icon.
 
 If you build on Loki, a credit and a link back are appreciated.

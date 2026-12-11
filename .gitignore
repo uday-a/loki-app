@@ -8,3 +8,6 @@ DerivedData/
 .netrc
 !AGENTS.md
 !CLAUDE.md
+
+# Built by scripts/build_app.sh
+/Loki.app/

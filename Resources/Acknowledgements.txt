@@ -1,0 +1,31 @@
+Loki · open-source software and models
+
+Loki is MIT licensed. It is built with the open-source software and models
+below. Thank you to everyone who made them.
+
+AI models (downloaded on your Mac when you choose them; not part of the app)
+
+Gemma 4 (Google)
+  Gemma is provided under and subject to the Gemma Terms of Use found at
+  https://ai.google.dev/gemma/terms, including the Gemma Prohibited Use Policy
+  at https://ai.google.dev/gemma/prohibited_use_policy.
+  Loki uses the MLX conversions published by mlx-community on Hugging Face.
+
+Parakeet Ultra (speech to text)
+  Based on NVIDIA parakeet-tdt-0.6b-v3 (https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3),
+  post-trained by moondream (https://huggingface.co/moondream/parakeet-ultra),
+  converted to Core ML by FluidInference
+  (https://huggingface.co/FluidInference/parakeet-ultra-coreml).
+  Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/. Loki runs it unmodified.
+
+Grammar data
+
+Built on LanguageTool (https://languagetool.org): its English rules and its
+English tag and word-form dictionaries, compiled into Loki's grammar files.
+Copyright (C) LanguageTool contributors. GNU Lesser General Public License 2.1
+or later (https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html). Some rules
+derive from After the Deadline (GNU GPL). Loki's idiom rules are its own.
+The full notice is in Grammar/NOTICE inside the app.
+
+Software libraries (licence texts follow)

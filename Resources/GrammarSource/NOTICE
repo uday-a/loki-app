@@ -1,0 +1,12 @@
+Loki's grammar data
+
+Built on LanguageTool (https://languagetool.org): its 6.8 English rules
+(grammar.xml, style.xml, disambiguation.xml, det_a.txt, det_an.txt) and its
+English tag and word-form dictionaries (english.dict, english_synth.dict,
+added.txt, removed.txt, do-not-synthesize.txt), compiled into
+grammar-rules.bin, disambiguation.bin and english-tags.bin.
+Copyright (C) LanguageTool contributors. GNU Lesser General Public License
+2.1 or later. Some rules derive from After the Deadline (GNU GPL).
+
+Loki's idiom rules (idiom-rules.xml, compiled into grammar-rules.bin, and
+idiom-phrases.json) are Loki's own, written in LanguageTool's rule format.

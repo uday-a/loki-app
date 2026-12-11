@@ -1,0 +1,4587 @@
+{
+"source": "Loki's idiom phrase tables. Licence and attribution: NOTICE.",
+"rules": [
+{
+"name": "Ado",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"further adieu"
+],
+[
+"further ado"
+]
+],
+[
+[
+"much adieu"
+],
+[
+"much ado"
+]
+]
+]
+},
+{
+"name": "ArgumentToBeMade",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"argument to be said"
+],
+[
+"argument to be made"
+]
+],
+[
+[
+"arguments to be said"
+],
+[
+"arguments to be made"
+]
+]
+]
+},
+{
+"name": "Bollocks",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"bullocks!"
+],
+[
+"bollocks!"
+]
+],
+[
+[
+"complete bullocks"
+],
+[
+"complete bollocks"
+]
+],
+[
+[
+"dogs bullocks"
+],
+[
+"dogs bollocks"
+]
+],
+[
+[
+"dog's bullocks"
+],
+[
+"dog's bollocks"
+]
+],
+[
+[
+"is bullocks"
+],
+[
+"is bollocks"
+]
+],
+[
+[
+"it's bullocks"
+],
+[
+"it's bollocks"
+]
+],
+[
+[
+"its bullocks"
+],
+[
+"its bollocks"
+]
+],
+[
+[
+"such bullocks"
+],
+[
+"such bollocks"
+]
+],
+[
+[
+"that's bullocks"
+],
+[
+"that's bollocks"
+]
+],
+[
+[
+"thats bullocks"
+],
+[
+"thats bollocks"
+]
+],
+[
+[
+"total bullocks"
+],
+[
+"total bollocks"
+]
+],
+[
+[
+"utter bullocks"
+],
+[
+"utter bollocks"
+]
+],
+[
+[
+"was bullocks"
+],
+[
+"was bollocks"
+]
+],
+[
+[
+"what bullocks"
+],
+[
+"what bollocks"
+]
+]
+]
+},
+{
+"name": "ChampAtTheBit",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"chomp at the bit"
+],
+[
+"champ at the bit"
+]
+],
+[
+[
+"chomped at the bit"
+],
+[
+"champed at the bit"
+]
+],
+[
+[
+"chomping at the bit"
+],
+[
+"champing at the bit"
+]
+],
+[
+[
+"chomps at the bit"
+],
+[
+"champs at the bit"
+]
+]
+]
+},
+{
+"name": "ClientOrServerSide",
+"kind": "Punctuation",
+"message": "This is usually punctuated differently.",
+"pairs": [
+[
+[
+"client's side"
+],
+[
+"client-side"
+]
+],
+[
+[
+"server's side"
+],
+[
+"server-side"
+]
+]
+]
+},
+{
+"name": "Combinate",
+"kind": "Nonstandard",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"combinate"
+],
+[
+"combine"
+]
+],
+[
+[
+"combinated"
+],
+[
+"combined"
+]
+],
+[
+[
+"combinating"
+],
+[
+"combining"
+]
+],
+[
+[
+"combinates"
+],
+[
+"combines"
+]
+]
+]
+},
+{
+"name": "CondensateVerb",
+"kind": "Nonstandard",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"condensated"
+],
+[
+"condensed"
+]
+],
+[
+[
+"condensating"
+],
+[
+"condensing"
+]
+]
+]
+},
+{
+"name": "CompulseToCompel",
+"kind": "Nonstandard",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"compulse"
+],
+[
+"compel"
+]
+],
+[
+[
+"compulsed"
+],
+[
+"compelled"
+]
+],
+[
+[
+"compulses"
+],
+[
+"compels"
+]
+],
+[
+[
+"compulsing"
+],
+[
+"compelling"
+]
+]
+]
+},
+{
+"name": "ConfirmThat",
+"kind": "Typo",
+"message": "This looks like a typo.",
+"pairs": [
+[
+[
+"conform that"
+],
+[
+"confirm that"
+]
+],
+[
+[
+"conformed that"
+],
+[
+"confirmed that"
+]
+],
+[
+[
+"conforms that"
+],
+[
+"confirms that"
+]
+],
+[
+[
+"conforming that"
+],
+[
+"confirming that"
+]
+]
+]
+},
+{
+"name": "ConstituteAs",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"constitute as"
+],
+[
+"constitute"
+]
+],
+[
+[
+"constituted as"
+],
+[
+"constituted"
+]
+],
+[
+[
+"constitutes as"
+],
+[
+"constitutes"
+]
+],
+[
+[
+"constituting as"
+],
+[
+"constituting"
+]
+]
+]
+},
+{
+"name": "DefiniteArticle",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"definitive article"
+],
+[
+"definite article"
+]
+],
+[
+[
+"definitive articles"
+],
+[
+"definite articles"
+]
+]
+]
+},
+{
+"name": "DigestiveTract",
+"kind": "WordChoice",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"digestive track"
+],
+[
+"digestive tract"
+]
+],
+[
+[
+"digestive tracks"
+],
+[
+"digestive tracts"
+]
+]
+]
+},
+{
+"name": "Discuss",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"discuss about"
+],
+[
+"discuss"
+]
+],
+[
+[
+"discussed about"
+],
+[
+"discussed"
+]
+],
+[
+[
+"discusses about"
+],
+[
+"discusses"
+]
+],
+[
+[
+"discussing about"
+],
+[
+"discussing"
+]
+]
+]
+},
+{
+"name": "DoesOrDose",
+"kind": "Typo",
+"message": "This looks like a typo.",
+"pairs": [
+[
+[
+"dose not"
+],
+[
+"does not"
+]
+],
+[
+[
+"he dose"
+],
+[
+"he does"
+]
+],
+[
+[
+"it dose"
+],
+[
+"it does"
+]
+],
+[
+[
+"she dose"
+],
+[
+"she does"
+]
+],
+[
+[
+"someone dose"
+],
+[
+"someone does"
+]
+],
+[
+[
+"how dose"
+],
+[
+"how does"
+]
+],
+[
+[
+"what dose a"
+],
+[
+"what does a"
+]
+],
+[
+[
+"what dose an"
+],
+[
+"what does an"
+]
+],
+[
+[
+"what dose it"
+],
+[
+"what does it"
+]
+],
+[
+[
+"what dose this"
+],
+[
+"what does this"
+]
+],
+[
+[
+"what dose that"
+],
+[
+"what does that"
+]
+],
+[
+[
+"what dose the"
+],
+[
+"what does the"
+]
+],
+[
+[
+"when dose"
+],
+[
+"when does"
+]
+],
+[
+[
+"where dose"
+],
+[
+"where does"
+]
+],
+[
+[
+"who dose"
+],
+[
+"who does"
+]
+],
+[
+[
+"why dose"
+],
+[
+"why does"
+]
+]
+]
+},
+{
+"name": "DoubleDown",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"dabble down"
+],
+[
+"double down"
+]
+],
+[
+[
+"dabbled down"
+],
+[
+"doubled down"
+]
+],
+[
+[
+"dabbles down"
+],
+[
+"doubles down"
+]
+],
+[
+[
+"dabbling down"
+],
+[
+"doubling down"
+]
+]
+]
+},
+{
+"name": "ExpandAlgorithm",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"algo"
+],
+[
+"algorithm"
+]
+],
+[
+[
+"algos"
+],
+[
+"algorithms"
+]
+]
+]
+},
+{
+"name": "ExpandArgument",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"arg"
+],
+[
+"argument"
+]
+],
+[
+[
+"args"
+],
+[
+"arguments"
+]
+]
+]
+},
+{
+"name": "ExpandDereference",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"deref"
+],
+[
+"dereference"
+]
+],
+[
+[
+"derefs"
+],
+[
+"dereferences"
+]
+]
+]
+},
+{
+"name": "ExpandNotification",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"notif"
+],
+[
+"notification"
+]
+],
+[
+[
+"notifs"
+],
+[
+"notifications"
+]
+]
+]
+},
+{
+"name": "ExpandParameter",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"param"
+],
+[
+"parameter"
+]
+],
+[
+[
+"params"
+],
+[
+"parameters"
+]
+]
+]
+},
+{
+"name": "ExpandPointer",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"ptr"
+],
+[
+"pointer"
+]
+],
+[
+[
+"ptrs"
+],
+[
+"pointers"
+]
+]
+]
+},
+{
+"name": "ExpandStandardInputAndOutput",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"stdin"
+],
+[
+"standard input"
+]
+],
+[
+[
+"stdout"
+],
+[
+"standard output"
+]
+],
+[
+[
+"stderr"
+],
+[
+"standard error"
+]
+]
+]
+},
+{
+"name": "ExpandVulnerability",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"vuln"
+],
+[
+"vulnerability"
+]
+],
+[
+[
+"vulns"
+],
+[
+"vulnerabilities"
+]
+]
+]
+},
+{
+"name": "ExplanationMark",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"explanation mark"
+],
+[
+"exclamation mark"
+]
+],
+[
+[
+"explanation marks"
+],
+[
+"exclamation marks"
+]
+],
+[
+[
+"explanation point"
+],
+[
+"exclamation point"
+]
+]
+]
+},
+{
+"name": "ExtendOrExtent",
+"kind": "WordChoice",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"a certain extend"
+],
+[
+"a certain extent"
+]
+],
+[
+[
+"to an extend"
+],
+[
+"to an extent"
+]
+],
+[
+[
+"to some extend"
+],
+[
+"to some extent"
+]
+],
+[
+[
+"to the extend that"
+],
+[
+"to the extent that"
+]
+],
+[
+[
+"greater extend"
+],
+[
+"greater extent"
+]
+],
+[
+[
+"lesser extend"
+],
+[
+"lesser extent"
+]
+]
+]
+},
+{
+"name": "FlauntForFlout",
+"kind": "WordChoice",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"flaunt the rules"
+],
+[
+"flout the rules"
+]
+],
+[
+[
+"flaunts the rules"
+],
+[
+"flouts the rules"
+]
+],
+[
+[
+"flaunted the rules"
+],
+[
+"flouted the rules"
+]
+],
+[
+[
+"flaunting the rules"
+],
+[
+"flouting the rules"
+]
+],
+[
+[
+"flaunt the law"
+],
+[
+"flout the law"
+]
+],
+[
+[
+"flaunts the law"
+],
+[
+"flouts the law"
+]
+],
+[
+[
+"flaunted the law"
+],
+[
+"flouted the law"
+]
+],
+[
+[
+"flaunting the law"
+],
+[
+"flouting the law"
+]
+],
+[
+[
+"flaunt the regulations"
+],
+[
+"flout the regulations"
+]
+],
+[
+[
+"flaunt authority"
+],
+[
+"flout authority"
+]
+],
+[
+[
+"flaunts authority"
+],
+[
+"flouts authority"
+]
+],
+[
+[
+"flaunted authority"
+],
+[
+"flouted authority"
+]
+],
+[
+[
+"flaunting authority"
+],
+[
+"flouting authority"
+]
+],
+[
+[
+"flaunt convention"
+],
+[
+"flout convention"
+]
+],
+[
+[
+"flaunts convention"
+],
+[
+"flouts convention"
+]
+],
+[
+[
+"flaunted convention"
+],
+[
+"flouted convention"
+]
+],
+[
+[
+"flaunting convention"
+],
+[
+"flouting convention"
+]
+]
+]
+},
+{
+"name": "FoamAtTheMouth",
+"kind": "Nonstandard",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"foam out the mouth"
+],
+[
+"foam at the mouth"
+]
+],
+[
+[
+"foamed out the mouth"
+],
+[
+"foamed at the mouth"
+]
+],
+[
+[
+"foaming out the mouth"
+],
+[
+"foaming at the mouth"
+]
+],
+[
+[
+"foams out the mouth"
+],
+[
+"foams at the mouth"
+]
+]
+]
+},
+{
+"name": "FootTheBill",
+"kind": "Nonstandard",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"flip the bill"
+],
+[
+"foot the bill"
+]
+],
+[
+[
+"flipped the bill"
+],
+[
+"footed the bill"
+]
+],
+[
+[
+"flipping the bill"
+],
+[
+"footing the bill"
+]
+],
+[
+[
+"flips the bill"
+],
+[
+"foots the bill"
+]
+]
+]
+},
+{
+"name": "GetUsedTo",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"get used of"
+],
+[
+"get used to"
+]
+],
+[
+[
+"gets used of"
+],
+[
+"gets used to"
+]
+],
+[
+[
+"getting used of"
+],
+[
+"getting used to"
+]
+],
+[
+[
+"got used of"
+],
+[
+"got used to"
+]
+],
+[
+[
+"gotten used of"
+],
+[
+"gotten used to"
+]
+]
+]
+},
+{
+"name": "GrindToAHalt",
+"kind": "Nonstandard",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"grind to halt"
+],
+[
+"grind to a halt"
+]
+],
+[
+[
+"grinding to halt"
+],
+[
+"grinding to a halt"
+]
+],
+[
+[
+"grinds to halt"
+],
+[
+"grinds to a halt"
+]
+],
+[
+[
+"ground to halt"
+],
+[
+"ground to a halt"
+]
+]
+]
+},
+{
+"name": "HavePassed",
+"kind": "WordChoice",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"had past"
+],
+[
+"had passed"
+]
+],
+[
+[
+"has past"
+],
+[
+"has passed"
+]
+],
+[
+[
+"have past"
+],
+[
+"have passed"
+]
+],
+[
+[
+"having past"
+],
+[
+"having passed"
+]
+]
+]
+},
+{
+"name": "HitTheNailOnTheHead",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"hit the nail in the head"
+],
+[
+"hit the nail on the head"
+]
+],
+[
+[
+"hits the nail in the head"
+],
+[
+"hits the nail on the head"
+]
+],
+[
+[
+"hitting the nail in the head"
+],
+[
+"hitting the nail on the head"
+]
+],
+[
+[
+"hitted the nail in the head"
+],
+[
+"hitted the nail on the head"
+]
+]
+]
+},
+{
+"name": "HomeInOn",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"hone in on"
+],
+[
+"home in on"
+]
+],
+[
+[
+"honed in on"
+],
+[
+"homed in on"
+]
+],
+[
+[
+"hones in on"
+],
+[
+"homes in on"
+]
+],
+[
+[
+"honing in on"
+],
+[
+"homing in on"
+]
+]
+]
+},
+{
+"name": "InDetail",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"in details"
+],
+[
+"in detail"
+]
+],
+[
+[
+"in more details"
+],
+[
+"in more detail"
+]
+]
+]
+},
+{
+"name": "InThisThatRegard",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"in this regards"
+],
+[
+"in this regard"
+]
+],
+[
+[
+"in that regards"
+],
+[
+"in that regard"
+]
+]
+]
+},
+{
+"name": "InflectionPoint",
+"kind": "Malapropism",
+"message": "This word sounds right but means something else here.",
+"pairs": [
+[
+[
+"infliction point"
+],
+[
+"inflection point"
+]
+],
+[
+[
+"infliction points"
+],
+[
+"inflection points"
+]
+]
+]
+},
+{
+"name": "InvestIn",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"invest into"
+],
+[
+"invest in"
+]
+],
+[
+[
+"invested into"
+],
+[
+"invested in"
+]
+],
+[
+[
+"investing into"
+],
+[
+"investing in"
+]
+],
+[
+[
+"invests into"
+],
+[
+"invests in"
+]
+],
+[
+[
+"investment into"
+],
+[
+"investment in"
+]
+]
+]
+},
+{
+"name": "LayoutVerb",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"layouted"
+],
+[
+"laid out"
+]
+],
+[
+[
+"layouting"
+],
+[
+"laying out"
+]
+]
+]
+},
+{
+"name": "LitotesDirectPositive",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"not uncommon"
+],
+[
+"common"
+]
+],
+[
+[
+"not unusual"
+],
+[
+"common"
+]
+],
+[
+[
+"not insignificant"
+],
+[
+"significant"
+]
+],
+[
+[
+"not unimportant"
+],
+[
+"important"
+]
+],
+[
+[
+"not unlikely"
+],
+[
+"likely"
+]
+],
+[
+[
+"not infrequent"
+],
+[
+"frequent"
+]
+],
+[
+[
+"not inaccurate"
+],
+[
+"accurate"
+]
+],
+[
+[
+"not unclear"
+],
+[
+"clear"
+]
+],
+[
+[
+"not irrelevant"
+],
+[
+"relevant"
+]
+],
+[
+[
+"not unpredictable"
+],
+[
+"predictable"
+]
+],
+[
+[
+"not inadequate"
+],
+[
+"adequate"
+]
+],
+[
+[
+"not unpleasant"
+],
+[
+"pleasant"
+]
+],
+[
+[
+"not unreasonable"
+],
+[
+"reasonable"
+]
+],
+[
+[
+"not impossible"
+],
+[
+"possible"
+]
+],
+[
+[
+"more preferable"
+],
+[
+"preferable"
+]
+],
+[
+[
+"not online"
+],
+[
+"offline"
+]
+],
+[
+[
+"not offline"
+],
+[
+"online"
+]
+]
+]
+},
+{
+"name": "MakeDoWith",
+"kind": "Miscellaneous",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"make due with"
+],
+[
+"make do with"
+]
+],
+[
+[
+"made due with"
+],
+[
+"made do with"
+]
+],
+[
+[
+"makes due with"
+],
+[
+"makes do with"
+]
+],
+[
+[
+"making due with"
+],
+[
+"making do with"
+]
+]
+]
+},
+{
+"name": "MakeSense",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"make senses"
+],
+[
+"make sense"
+]
+],
+[
+[
+"made senses"
+],
+[
+"made sense"
+]
+],
+[
+[
+"makes senses"
+],
+[
+"makes sense"
+]
+],
+[
+[
+"making senses"
+],
+[
+"making sense"
+]
+]
+]
+},
+{
+"name": "MootPoint",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"mute point"
+],
+[
+"moot point"
+]
+],
+[
+[
+"point is mute"
+],
+[
+"point is moot"
+]
+]
+]
+},
+{
+"name": "OperatingSystem",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"operative system"
+],
+[
+"operating system"
+]
+],
+[
+[
+"operative systems"
+],
+[
+"operating systems"
+]
+]
+]
+},
+{
+"name": "PassersBy",
+"kind": "Grammar",
+"message": "This wording isn't grammatical here.",
+"pairs": [
+[
+[
+"passerbys"
+],
+[
+"passersby"
+]
+],
+[
+[
+"passer-bys"
+],
+[
+"passers-by"
+]
+]
+]
+},
+{
+"name": "PeekBehindTheCurtain",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"peak behind the curtain"
+],
+[
+"peek behind the curtain"
+]
+],
+[
+[
+"peaked behind the curtain"
+],
+[
+"peeked behind the curtain"
+]
+],
+[
+[
+"peaking behind the curtain"
+],
+[
+"peeking behind the curtain"
+]
+],
+[
+[
+"peaks behind the curtain"
+],
+[
+"peeks behind the curtain"
+]
+]
+]
+},
+{
+"name": "Piggyback",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"piggy bag"
+],
+[
+"piggyback"
+]
+],
+[
+[
+"piggy bagged"
+],
+[
+"piggybacked"
+]
+],
+[
+[
+"piggy bagging"
+],
+[
+"piggybacking"
+]
+]
+]
+},
+{
+"name": "Provocate",
+"kind": "WordChoice",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"provocate"
+],
+[
+"provoke"
+]
+],
+[
+[
+"provocated"
+],
+[
+"provoked"
+]
+],
+[
+[
+"provocates"
+],
+[
+"provokes"
+]
+],
+[
+[
+"provocating"
+],
+[
+"provoking"
+]
+]
+]
+},
+{
+"name": "RedundantSuperlatives",
+"kind": "Redundancy",
+"message": "Some words here repeat each other's meaning.",
+"pairs": [
+[
+[
+"more optimal"
+],
+[
+"optimal"
+]
+],
+[
+[
+"most optimal"
+],
+[
+"optimal"
+]
+],
+[
+[
+"more ideal"
+],
+[
+"ideal"
+]
+],
+[
+[
+"most ideal"
+],
+[
+"ideal"
+]
+]
+]
+},
+{
+"name": "ResponsibilityFor",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"take responsibility of"
+],
+[
+"take responsibility for"
+]
+],
+[
+[
+"took responsibility of"
+],
+[
+"took responsibility for"
+]
+],
+[
+[
+"taken responsibility of"
+],
+[
+"taken responsibility for"
+]
+],
+[
+[
+"taking responsibility of"
+],
+[
+"taking responsibility for"
+]
+],
+[
+[
+"takes responsibility of"
+],
+[
+"takes responsibility for"
+]
+],
+[
+[
+"assume responsibility of"
+],
+[
+"assume responsibility for"
+]
+],
+[
+[
+"assumed responsibility of"
+],
+[
+"assumed responsibility for"
+]
+],
+[
+[
+"assuming responsibility of"
+],
+[
+"assuming responsibility for"
+]
+],
+[
+[
+"assumes responsibility of"
+],
+[
+"assumes responsibility for"
+]
+],
+[
+[
+"claim responsibility of"
+],
+[
+"claim responsibility for"
+]
+],
+[
+[
+"claimed responsibility of"
+],
+[
+"claimed responsibility for"
+]
+],
+[
+[
+"claiming responsibility of"
+],
+[
+"claiming responsibility for"
+]
+],
+[
+[
+"claims responsibility of"
+],
+[
+"claims responsibility for"
+]
+]
+]
+},
+{
+"name": "ScapeGoat",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"an escape goat"
+],
+[
+"a scapegoat"
+]
+],
+[
+[
+"escape goat"
+],
+[
+"scapegoat"
+]
+],
+[
+[
+"escape goats"
+],
+[
+"scapegoats"
+]
+]
+]
+},
+{
+"name": "SeamToSeem",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"seam to be"
+],
+[
+"seem to be"
+]
+],
+[
+[
+"seams to be"
+],
+[
+"seems to be"
+]
+],
+[
+[
+"i seam"
+],
+[
+"i seem"
+]
+],
+[
+[
+"we seam"
+],
+[
+"we seem"
+]
+],
+[
+[
+"we all seam"
+],
+[
+"we all seem"
+]
+],
+[
+[
+"we both seam"
+],
+[
+"we both seem"
+]
+],
+[
+[
+"you seam"
+],
+[
+"you seem"
+]
+],
+[
+[
+"you all seam"
+],
+[
+"you all seem"
+]
+],
+[
+[
+"you both seam"
+],
+[
+"you both seem"
+]
+],
+[
+[
+"he seams"
+],
+[
+"he seems"
+]
+],
+[
+[
+"she seams"
+],
+[
+"she seems"
+]
+],
+[
+[
+"it seams"
+],
+[
+"it seems"
+]
+],
+[
+[
+"they seam"
+],
+[
+"they seem"
+]
+],
+[
+[
+"they all seam"
+],
+[
+"they all seem"
+]
+],
+[
+[
+"they both seam"
+],
+[
+"they both seem"
+]
+],
+[
+[
+"everything seams"
+],
+[
+"everything seems"
+]
+],
+[
+[
+"everybody seams"
+],
+[
+"everybody seems"
+]
+],
+[
+[
+"everyone seams"
+],
+[
+"everyone seems"
+]
+]
+]
+},
+{
+"name": "SetABadExample",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"set up a bad example"
+],
+[
+"set a bad example"
+]
+],
+[
+[
+"sets up a bad example"
+],
+[
+"sets a bad example"
+]
+],
+[
+[
+"setting up a bad example"
+],
+[
+"setting a bad example"
+]
+]
+]
+},
+{
+"name": "Skyrocket",
+"kind": "Miscellaneous",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"sky rocketed"
+],
+[
+"skyrocketed"
+]
+],
+[
+[
+"sky rocketing"
+],
+[
+"skyrocketing"
+]
+]
+]
+},
+{
+"name": "SubjectAndObjectPronoun",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"subjective pronoun"
+],
+[
+"subject pronoun"
+]
+],
+[
+[
+"subjective pronouns"
+],
+[
+"subject pronouns"
+]
+],
+[
+[
+"objective pronoun"
+],
+[
+"object pronoun"
+]
+],
+[
+[
+"objective pronouns"
+],
+[
+"object pronouns"
+]
+]
+]
+},
+{
+"name": "SubjunctiveWasToWere",
+"kind": "Grammar",
+"message": "This wording isn't grammatical here.",
+"pairs": [
+[
+[
+"if only there was"
+],
+[
+"if only there were"
+]
+],
+[
+[
+"if only i was"
+],
+[
+"if only i were"
+]
+],
+[
+[
+"if only he was"
+],
+[
+"if only he were"
+]
+],
+[
+[
+"if only she was"
+],
+[
+"if only she were"
+]
+],
+[
+[
+"if only it was"
+],
+[
+"if only it were"
+]
+],
+[
+[
+"i wish there was"
+],
+[
+"i wish there were"
+]
+],
+[
+[
+"i wish i was"
+],
+[
+"i wish i were"
+]
+],
+[
+[
+"i wish he was"
+],
+[
+"i wish he were"
+]
+],
+[
+[
+"i wish she was"
+],
+[
+"i wish she were"
+]
+],
+[
+[
+"i wish it was"
+],
+[
+"i wish it were"
+]
+]
+]
+},
+{
+"name": "TakeControlOf",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"take control over"
+],
+[
+"take control of"
+]
+],
+[
+[
+"taken control over"
+],
+[
+"taken control of"
+]
+],
+[
+[
+"takes control over"
+],
+[
+"takes control of"
+]
+],
+[
+[
+"taking control over"
+],
+[
+"taking control of"
+]
+],
+[
+[
+"took control over"
+],
+[
+"took control of"
+]
+]
+]
+},
+{
+"name": "Themselves",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"them self"
+],
+[
+"themself"
+]
+],
+[
+[
+"them selves"
+],
+[
+"themselves"
+]
+]
+]
+},
+{
+"name": "UseToUsedTo",
+"kind": "Grammar",
+"message": "This wording isn't grammatical here.",
+"pairs": [
+[
+[
+"am use to"
+],
+[
+"am used to"
+]
+],
+[
+[
+"are use to"
+],
+[
+"are used to"
+]
+],
+[
+[
+"is use to"
+],
+[
+"is used to"
+]
+],
+[
+[
+"was use to"
+],
+[
+"was used to"
+]
+],
+[
+[
+"were use to"
+],
+[
+"were used to"
+]
+],
+[
+[
+"be use to"
+],
+[
+"be used to"
+]
+],
+[
+[
+"i'm use to"
+],
+[
+"i'm used to"
+]
+],
+[
+[
+"we're use to"
+],
+[
+"we're used to"
+]
+],
+[
+[
+"you're use to"
+],
+[
+"you're used to"
+]
+],
+[
+[
+"they're use to"
+],
+[
+"they're used to"
+]
+],
+[
+[
+"he's use to"
+],
+[
+"he's used to"
+]
+],
+[
+[
+"she's use to"
+],
+[
+"she's used to"
+]
+],
+[
+[
+"it's use to"
+],
+[
+"it's used to"
+]
+],
+[
+[
+"getting use to"
+],
+[
+"getting used to"
+]
+],
+[
+[
+"get use to"
+],
+[
+"get used to"
+]
+],
+[
+[
+"got use to"
+],
+[
+"got used to"
+]
+]
+]
+},
+{
+"name": "WreakHavoc",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"wreck havoc"
+],
+[
+"wreak havoc"
+]
+],
+[
+[
+"wrecked havoc"
+],
+[
+"wreaked havoc"
+]
+],
+[
+[
+"wrecking havoc"
+],
+[
+"wreaking havoc"
+]
+],
+[
+[
+"wrecks havoc"
+],
+[
+"wreaks havoc"
+]
+]
+]
+},
+{
+"name": "VerseAsVerb",
+"kind": "Nonstandard",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"verse against"
+],
+[
+"play against"
+]
+],
+[
+[
+"versed against"
+],
+[
+"played against"
+]
+],
+[
+[
+"versing against"
+],
+[
+"playing against"
+]
+],
+[
+[
+"verses against"
+],
+[
+"plays against"
+]
+],
+[
+[
+"verse me"
+],
+[
+"play me"
+]
+],
+[
+[
+"verse him"
+],
+[
+"play him"
+]
+],
+[
+[
+"verse her"
+],
+[
+"play her"
+]
+],
+[
+[
+"verse them"
+],
+[
+"play them"
+]
+],
+[
+[
+"verse you"
+],
+[
+"play you"
+]
+]
+]
+},
+{
+"name": "WroteToRote",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"by wrote"
+],
+[
+"by rote"
+]
+],
+[
+[
+"by-wrote"
+],
+[
+"by-rote"
+]
+],
+[
+[
+"wrote learning"
+],
+[
+"rote learning"
+]
+],
+[
+[
+"wrote memorisation"
+],
+[
+"rote memorisation"
+]
+],
+[
+[
+"wrote-memorisation"
+],
+[
+"rote-memorisation"
+]
+],
+[
+[
+"wrote memorization"
+],
+[
+"rote memorization"
+]
+],
+[
+[
+"wrote-memorization"
+],
+[
+"rote-memorization"
+]
+],
+[
+[
+"wrote memorizing"
+],
+[
+"rote memorizing"
+]
+]
+]
+},
+{
+"name": "AwaitFor",
+"kind": "Redundancy",
+"message": "Some words here repeat each other's meaning.",
+"pairs": [
+[
+[
+"await for"
+],
+[
+"await",
+"wait for"
+]
+],
+[
+[
+"awaited for"
+],
+[
+"awaited",
+"waited for"
+]
+],
+[
+[
+"awaiting for"
+],
+[
+"awaiting",
+"waiting for"
+]
+],
+[
+[
+"awaits for"
+],
+[
+"awaits",
+"waits for"
+]
+]
+]
+},
+{
+"name": "BackhandedCompliment",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"backhand compliment",
+"back-hand compliment",
+"back hand compliment"
+],
+[
+"backhanded compliment"
+]
+],
+[
+[
+"backhand compliments",
+"back-hand compliments",
+"back hand compliments"
+],
+[
+"backhanded compliments"
+]
+]
+]
+},
+{
+"name": "BackwardEngineer",
+"kind": "WordChoice",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"backward engineer",
+"backwards engineer"
+],
+[
+"reverse engineer"
+]
+],
+[
+[
+"backward engineers",
+"backwards engineers"
+],
+[
+"reverse engineers"
+]
+],
+[
+[
+"backward-engineer",
+"backwards-engineer"
+],
+[
+"reverse-engineer"
+]
+],
+[
+[
+"backward-engineers",
+"backwards-engineers"
+],
+[
+"reverse-engineers"
+]
+],
+[
+[
+"backward engineering",
+"backwards engineering"
+],
+[
+"reverse engineering"
+]
+],
+[
+[
+"backward-engineering",
+"backwards-engineering"
+],
+[
+"reverse-engineering"
+]
+],
+[
+[
+"backward engineered",
+"backwards engineered"
+],
+[
+"reverse engineered"
+]
+],
+[
+[
+"backward-engineered",
+"backwards-engineered"
+],
+[
+"reverse-engineered"
+]
+]
+]
+},
+{
+"name": "BainBane",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"bain of my existence",
+"bain of my existance"
+],
+[
+"bane of my existence"
+]
+],
+[
+[
+"bain of our existence",
+"bain of our existance"
+],
+[
+"bane of our existence"
+]
+],
+[
+[
+"bain of your existence",
+"bain of your existance"
+],
+[
+"bane of your existence"
+]
+],
+[
+[
+"bain of his existence",
+"bain of his existance"
+],
+[
+"bane of his existence"
+]
+],
+[
+[
+"bain of her existence",
+"bain of her existance"
+],
+[
+"bane of her existence"
+]
+],
+[
+[
+"bain of its existence",
+"bain of its existance"
+],
+[
+"bane of its existence"
+]
+],
+[
+[
+"bain of their existence",
+"bain of their existance"
+],
+[
+"bane of their existence"
+]
+],
+[
+[
+"bane marie"
+],
+[
+"bain marie"
+]
+],
+[
+[
+"bane-marie"
+],
+[
+"bain-marie"
+]
+],
+[
+[
+"bane maries",
+"banes marie"
+],
+[
+"bains marie",
+"bain maries"
+]
+],
+[
+[
+"bane-maries",
+"banes-marie"
+],
+[
+"bains-marie",
+"bain-maries"
+]
+]
+]
+},
+{
+"name": "CommitmentTo",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"commitment toward",
+"commitment towards"
+],
+[
+"commitment to"
+]
+],
+[
+[
+"commitments toward",
+"commitments towards"
+],
+[
+"commitments to"
+]
+]
+]
+},
+{
+"name": "Copyright",
+"kind": "WordChoice",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"copywrite"
+],
+[
+"copyright"
+]
+],
+[
+[
+"copywrites"
+],
+[
+"copyrights"
+]
+],
+[
+[
+"copywriting"
+],
+[
+"copyrighting"
+]
+],
+[
+[
+"copywritten",
+"copywrited",
+"copywrote"
+],
+[
+"copyrighted"
+]
+]
+]
+},
+{
+"name": "DateBackFrom",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"date back from"
+],
+[
+"date from",
+"date back to"
+]
+],
+[
+[
+"dates back from"
+],
+[
+"dates from",
+"dates back to"
+]
+]
+]
+},
+{
+"name": "DoubleEdgedSword",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"double edge sword",
+"double-edge sword",
+"double edge-sword",
+"double-edge-sword",
+"double edged sword",
+"double edged-sword",
+"double-edged-sword"
+],
+[
+"double-edged sword"
+]
+],
+[
+[
+"double edge swords",
+"double-edge swords",
+"double edge-swords",
+"double-edge-swords",
+"double edged swords",
+"double edged-swords",
+"double-edged-swords"
+],
+[
+"double-edged swords"
+]
+]
+]
+},
+{
+"name": "ExpandAlloc",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"alloc"
+],
+[
+"allocate",
+"allocation"
+]
+],
+[
+[
+"allocs"
+],
+[
+"allocates",
+"allocations"
+]
+]
+]
+},
+{
+"name": "ExpandCoordinate",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"coord"
+],
+[
+"coordinate"
+]
+],
+[
+[
+"coords"
+],
+[
+"coordinates"
+]
+]
+]
+},
+{
+"name": "ExpandDecl",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"decl"
+],
+[
+"declaration",
+"declarator"
+]
+],
+[
+[
+"decls"
+],
+[
+"declarations",
+"declarators"
+]
+]
+]
+},
+{
+"name": "ExpandGovt",
+"kind": "Style",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"govt",
+"govt."
+],
+[
+"government"
+]
+],
+[
+[
+"govts"
+],
+[
+"governments"
+]
+]
+]
+},
+{
+"name": "Expat",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"ex-pat",
+"ex pat"
+],
+[
+"expat"
+]
+],
+[
+[
+"ex-pats",
+"ex pats"
+],
+[
+"expats"
+]
+],
+[
+[
+"ex-pat's",
+"ex pat's"
+],
+[
+"expat's"
+]
+]
+]
+},
+{
+"name": "Expatriate",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"ex-patriot",
+"expatriot",
+"ex patriot"
+],
+[
+"expatriate"
+]
+],
+[
+[
+"ex-patriots",
+"expatriots",
+"ex patriots"
+],
+[
+"expatriates"
+]
+],
+[
+[
+"ex-patriot's",
+"expatriot's",
+"ex patriot's"
+],
+[
+"expatriate's"
+]
+]
+]
+},
+{
+"name": "GetRidOf",
+"kind": "Typo",
+"message": "This looks like a typo.",
+"pairs": [
+[
+[
+"get rid off",
+"get ride of",
+"get ride off"
+],
+[
+"get rid of"
+]
+],
+[
+[
+"gets rid off",
+"gets ride of",
+"gets ride off"
+],
+[
+"gets rid of"
+]
+],
+[
+[
+"getting rid off",
+"getting ride of",
+"getting ride off"
+],
+[
+"getting rid of"
+]
+],
+[
+[
+"got rid off",
+"got ride of",
+"got ride off"
+],
+[
+"got rid of"
+]
+],
+[
+[
+"gotten rid off",
+"gotten ride of",
+"gotten ride off"
+],
+[
+"gotten rid of"
+]
+]
+]
+},
+{
+"name": "Hallucination",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"hallucinisation",
+"hallucinization"
+],
+[
+"hallucination"
+]
+],
+[
+[
+"hallucinisations",
+"hallucinizations"
+],
+[
+"hallucinations"
+]
+]
+]
+},
+{
+"name": "Hijack",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"hi-jack",
+"high jack",
+"high-jack"
+],
+[
+"hijack"
+]
+],
+[
+[
+"hi jacked",
+"hi-jacked",
+"high jacked",
+"high-jacked"
+],
+[
+"hijacked"
+]
+],
+[
+[
+"hi jacker",
+"hi-jacker",
+"high jacker",
+"high-jacker"
+],
+[
+"hijacker"
+]
+],
+[
+[
+"hi jackers",
+"hi-jackers",
+"high jackers",
+"high-jackers"
+],
+[
+"hijackers"
+]
+],
+[
+[
+"hi jacking",
+"hi-jacking",
+"high jacking",
+"high-jacking"
+],
+[
+"hijacking"
+]
+],
+[
+[
+"hi jackings",
+"hi-jackings",
+"high jackings",
+"high-jackings"
+],
+[
+"hijackings"
+]
+],
+[
+[
+"hi jacks",
+"hi-jacks",
+"high jacks",
+"high-jacks"
+],
+[
+"hijacks"
+]
+]
+]
+},
+{
+"name": "HolyGrail",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"holey grail",
+"holly grail",
+"holy grale",
+"holly grale"
+],
+[
+"holy grail"
+]
+],
+[
+[
+"holey grails",
+"holly grails",
+"holy grales",
+"holly grales"
+],
+[
+"holy grails"
+]
+]
+]
+},
+{
+"name": "HolyWar",
+"kind": "Malapropism",
+"message": "This word sounds right but means something else here.",
+"pairs": [
+[
+[
+"holey war",
+"holly war"
+],
+[
+"holy war"
+]
+],
+[
+[
+"holey wars",
+"holly wars"
+],
+[
+"holy wars"
+]
+]
+]
+},
+{
+"name": "HowItLooksLike",
+"kind": "Grammar",
+"message": "This wording isn't grammatical here.",
+"pairs": [
+[
+[
+"how he looks like"
+],
+[
+"how he looks",
+"what he looks like"
+]
+],
+[
+[
+"how it looks like",
+"how it look like",
+"how it look's like"
+],
+[
+"how it looks",
+"what it looks like"
+]
+],
+[
+[
+"how she looks like"
+],
+[
+"how she looks",
+"what she looks like"
+]
+],
+[
+[
+"how they look like",
+"how they looks like"
+],
+[
+"how they look",
+"what they look like"
+]
+]
+]
+},
+{
+"name": "InRetaliationTo",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"in retaliation to"
+],
+[
+"in retaliation for",
+"in response to"
+]
+]
+]
+},
+{
+"name": "LevelOfDetails",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"level of details"
+],
+[
+"level of detail",
+"levels of detail"
+]
+],
+[
+[
+"level-of-details"
+],
+[
+"level-of-detail",
+"levels-of-details"
+]
+],
+[
+[
+"levels of details"
+],
+[
+"levels of detail"
+]
+]
+]
+},
+{
+"name": "Lookalike",
+"kind": "Spelling",
+"message": "This is usually spelled differently.",
+"pairs": [
+[
+[
+"look-a-like"
+],
+[
+"lookalike",
+"look-alike"
+]
+],
+[
+[
+"look-a-likes"
+],
+[
+"lookalikes",
+"look-alikes"
+]
+]
+]
+},
+{
+"name": "LookForwardTo",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"look forward for",
+"look forwards to"
+],
+[
+"look forward to"
+]
+],
+[
+[
+"looked forward for",
+"looked forwards to"
+],
+[
+"looked forward to"
+]
+],
+[
+[
+"looks forward for",
+"looks forwards to"
+],
+[
+"looks forward to"
+]
+],
+[
+[
+"looking forward for",
+"looking forwards to"
+],
+[
+"looking forward to"
+]
+]
+]
+},
+{
+"name": "MakeItSeem",
+"kind": "Miscellaneous",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"make it seems"
+],
+[
+"make it seem"
+]
+],
+[
+[
+"made it seems",
+"made it seemed"
+],
+[
+"made it seem"
+]
+],
+[
+[
+"makes it seems"
+],
+[
+"makes it seem"
+]
+],
+[
+[
+"making it seems"
+],
+[
+"making it seem"
+]
+]
+]
+},
+{
+"name": "Monumentous",
+"kind": "Nonstandard",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"monumentous"
+],
+[
+"momentous",
+"monumental"
+]
+],
+[
+[
+"monumentously"
+],
+[
+"momentously",
+"monumentally"
+]
+]
+]
+},
+{
+"name": "NervousWreck",
+"kind": "Eggcorn",
+"message": "This phrase is often misheard. The usual wording is different.",
+"pairs": [
+[
+[
+"nerve wreck",
+"nerve-wreck"
+],
+[
+"nervous wreck"
+]
+],
+[
+[
+"nerve wrecks",
+"nerve-wrecks"
+],
+[
+"nervous wrecks"
+]
+]
+]
+},
+{
+"name": "NotOnly",
+"kind": "Grammar",
+"message": "This wording isn't grammatical here.",
+"pairs": [
+[
+[
+"no only are"
+],
+[
+"not only are"
+]
+],
+[
+[
+"no only is"
+],
+[
+"not only is"
+]
+],
+[
+[
+"no only was"
+],
+[
+"not only was"
+]
+],
+[
+[
+"no only were"
+],
+[
+"not only were"
+]
+]
+]
+},
+{
+"name": "Nowadays",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"now a days",
+"now-a-days",
+"now a day's",
+"nowaday",
+"now a day",
+"now-a-day",
+"now adays",
+"now-adays",
+"now aday's",
+"now aday",
+"nowa days"
+],
+[
+"nowadays"
+]
+]
+]
+},
+{
+"name": "PlayAFactor",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"play a factor"
+],
+[
+"play a part",
+"play a role",
+"be a factor",
+"are a factor",
+"am a factor"
+]
+],
+[
+[
+"plays a factor"
+],
+[
+"plays a part",
+"plays a role",
+"is a factor"
+]
+],
+[
+[
+"played a factor"
+],
+[
+"played a part",
+"played a role",
+"was a factor",
+"were a factor",
+"were factors",
+"been a factor"
+]
+],
+[
+[
+"playing a factor"
+],
+[
+"playing a part",
+"playing a role",
+"a factor",
+"being a factor"
+]
+],
+[
+[
+"played factors"
+],
+[
+"played parts",
+"played roles",
+"played a part",
+"played a role",
+"were a factor",
+"were factors"
+]
+]
+]
+},
+{
+"name": "ReverseEngineer",
+"kind": "Grammar",
+"message": "This wording isn't grammatical here.",
+"pairs": [
+[
+[
+"reversed engineer"
+],
+[
+"reverse engineered",
+"reverse engineer"
+]
+],
+[
+[
+"reversed-engineer"
+],
+[
+"reverse-engineered",
+"reverse-engineer"
+]
+],
+[
+[
+"reversed engineered"
+],
+[
+"reverse engineered"
+]
+],
+[
+[
+"reversed-engineered"
+],
+[
+"reverse-engineered"
+]
+],
+[
+[
+"reversed engineering"
+],
+[
+"reverse engineering"
+]
+],
+[
+[
+"reversed-engineering"
+],
+[
+"reverse-engineering"
+]
+],
+[
+[
+"reversed engineers"
+],
+[
+"reverse engineers"
+]
+],
+[
+[
+"reversed-engineers"
+],
+[
+"reverse-engineers"
+]
+]
+]
+},
+{
+"name": "RiseTheQuestion",
+"kind": "Grammar",
+"message": "This wording isn't grammatical here.",
+"pairs": [
+[
+[
+"rise the question",
+"arise the question"
+],
+[
+"raise the question"
+]
+],
+[
+[
+"rises the question",
+"arises the question"
+],
+[
+"raises the question"
+]
+],
+[
+[
+"risen the question",
+"rose the question",
+"rised the question",
+"arisen the question",
+"arose the question",
+"arised the question"
+],
+[
+"raised the question"
+]
+],
+[
+[
+"rising the question",
+"arising the question"
+],
+[
+"raising the question"
+]
+]
+]
+},
+{
+"name": "SeizeControlOf",
+"kind": "Usage",
+"message": "This phrase is usually worded differently.",
+"pairs": [
+[
+[
+"seize control over",
+"sieze control over"
+],
+[
+"seize control of"
+]
+],
+[
+[
+"seized control over",
+"siezed control over"
+],
+[
+"seized control of"
+]
+],
+[
+[
+"seizes control over",
+"siezes control over"
+],
+[
+"seizes control of"
+]
+],
+[
+[
+"seizing control over",
+"siezing control over"
+],
+[
+"seizing control of"
+]
+]
+]
+},
+{
+"name": "SideTangent",
+"kind": "Redundancy",
+"message": "Some words here repeat each other's meaning.",
+"pairs": [
+[
+[
+"a side tangent"
+],
+[
+"a tangent",
+"an aside"
+]
+],
+[
+[
+"side tangent"
+],
+[
+"tangent",
+"aside"
+]
+],
+[
+[
+"side tangents"
+],
+[
+"tangents",
+"aside"
+]
+]
+]
+},
+{
+"name": "ToTooIdioms",
+"kind": "Grammar",
+"message": "This wording isn't grammatical here.",
+"pairs": [
+[
+[
+"a bridge to far"
+],
+[
+"a bridge too far"
+]
+],
+[
+[
+"cake and eat it to"
+],
+[
+"cake and eat it too"
+]
+],
+[
+[
+"go to far"
+],
+[
+"go too far"
+]
+],
+[
+[
+"goes to far"
+],
+[
+"goes too far"
+]
+],
+[
+[
+"going to far"
+],
+[
+"going too far"
+]
+],
+[
+[
+"gone to far"
+],
+[
+"gone too far"
+]
+],
+[
+[
+"went to far"
+],
+[
+"went too far"
+]
+],
+[
+[
+"life's to short",
+"lifes to short"
+],
+[
+"life's too short"
+]
+],
+[
+[
+"life is to short"
+],
+[
+"life is too short"
+]
+],
+[
+[
+"put to fine a point"
+],
+[
+"put too fine a point",
+"speak to soon",
+"speak too soon"
+]
+],
+[
+[
+"speaking to soon"
+],
+[
+"speaking too soon"
+]
+],
+[
+[
+"spoke to soon"
+],
+[
+"spoke too soon"
+]
+],
+[
+[
+"spoken to soon"
+],
+[
+"spoken too soon"
+]
+],
+[
+[
+"think to much"
+],
+[
+"think too much"
+]
+],
+[
+[
+"to big for"
+],
+[
+"too big for"
+]
+],
+[
+[
+"to big to fail"
+],
+[
+"too big to fail"
+]
+],
+[
+[
+"to good to be true",
+"too good too be true"
+],
+[
+"too good to be true"
+]
+],
+[
+[
+"to much information"
+],
+[
+"too much information"
+]
+]
+]
+},
+{
+"name": "TooTo",
+"kind": "Grammar",
+"message": "This wording isn't grammatical here.",
+"pairs": [
+[
+[
+"too big too fail"
+],
+[
+"too big to fail"
+]
+]
+]
+},
+{
+"name": "WholeEntire",
+"kind": "Redundancy",
+"message": "Some words here repeat each other's meaning.",
+"pairs": [
+[
+[
+"whole entire"
+],
+[
+"whole",
+"entire"
+]
+],
+[
+[
+"a whole entire"
+],
+[
+"a whole",
+"an entire"
+]
+]
+]
+},
+{
+"name": "WorseOrWorst",
+"kind": "Agreement",
+"message": "These words don't agree with each other.",
+"pairs": [
+[
+[
+"a lot worst",
+"alot worst"
+],
+[
+"a lot worse"
+]
+],
+[
+[
+"become worst"
+],
+[
+"become worse"
+]
+],
+[
+[
+"became worst"
+],
+[
+"became worse"
+]
+],
+[
+[
+"becomes worst"
+],
+[
+"becomes worse"
+]
+],
+[
+[
+"becoming worst"
+],
+[
+"becoming worse"
+]
+],
+[
+[
+"far worst"
+],
+[
+"far worse"
+]
+],
+[
+[
+"get worst"
+],
+[
+"get worse"
+]
+],
+[
+[
+"gets worst"
+],
+[
+"gets worse"
+]
+],
+[
+[
+"getting worst"
+],
+[
+"getting worse"
+]
+],
+[
+[
+"got worst"
+],
+[
+"got worse"
+]
+],
+[
+[
+"gotten worst"
+],
+[
+"gotten worse"
+]
+],
+[
+[
+"make it worst"
+],
+[
+"make it worse"
+]
+],
+[
+[
+"made it worst"
+],
+[
+"made it worse"
+]
+],
+[
+[
+"makes it worst"
+],
+[
+"makes it worse"
+]
+],
+[
+[
+"making it worst"
+],
+[
+"making it worse"
+]
+],
+[
+[
+"make them worst"
+],
+[
+"make them worse"
+]
+],
+[
+[
+"made them worst"
+],
+[
+"made them worse"
+]
+],
+[
+[
+"makes them worst"
+],
+[
+"makes them worse"
+]
+],
+[
+[
+"making them worst"
+],
+[
+"making them worse"
+]
+],
+[
+[
+"much worst"
+],
+[
+"much worse"
+]
+],
+[
+[
+"turn for the worst"
+],
+[
+"turn for the worse"
+]
+],
+[
+[
+"worst and worst",
+"worse and worst",
+"worst and worse"
+],
+[
+"worse and worse"
+]
+],
+[
+[
+"worst than"
+],
+[
+"worse than"
+]
+],
+[
+[
+"at worse"
+],
+[
+"at worst"
+]
+],
+[
+[
+"the worse thing"
+],
+[
+"the worst thing"
+]
+],
+[
+[
+"worse case scenario",
+"worse-case scenario",
+"worse-case-scenario"
+],
+[
+"worst-case scenario"
+]
+],
+[
+[
+"worse ever"
+],
+[
+"worst ever"
+]
+]
+]
+}
+]
+}

@@ -117,7 +117,7 @@ public struct SettingsView: View {
         .task { await engine.refresh() }
     }
 
-    /// Sparkle updates: an automatic-check switch and "Check now". Builds
+    /// Sparkle updates: automatic check and install switches and "Check now". Builds
     /// without an update key (local builds) say so instead.
     @ViewBuilder private var updatesRow: some View {
         if updates.isAvailable {
@@ -126,6 +126,12 @@ public struct SettingsView: View {
             }
             .toggleStyle(.switch)
             .actionTooltip("Check the release feed once a day")
+            Toggle(isOn: $updates.installsAutomatically) {
+                Label("Download and install updates automatically", systemImage: "arrow.triangle.2.circlepath")
+            }
+            .toggleStyle(.switch)
+            .disabled(!updates.checksAutomatically)
+            .actionTooltip("New versions download in the background and install when Loki next quits or restarts")
             Button("Check now") { updates.checkNow() }
                 .disabled(!updates.canCheck)
                 .actionTooltip("Look for a newer version of Loki")

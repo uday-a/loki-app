@@ -285,6 +285,7 @@ public struct MainWindowView: View {
 
     @Bindable private var model = MainWindowModel.shared
     private var engine = EngineStatus.shared
+    private var updates = UpdateChecker.shared
     @Bindable private var caffeinate = CaffeinateService.shared
     @Bindable private var stt = SpeechToTextService.shared
     @Bindable private var feedback = ActionFeedbackStore.shared
@@ -368,6 +369,11 @@ public struct MainWindowView: View {
             }
             .frame(maxHeight: .infinity)
 
+            if let version = updates.availableVersion {
+                sidebarUpdateCard(version: version)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 6)
+            }
             Divider().padding(.horizontal, 12)
             sidebarFeedbackRow
                 .padding(.horizontal, 8)
@@ -483,6 +489,46 @@ public struct MainWindowView: View {
                 navRow(selected).id(selected)
             }
         }
+    }
+
+    /// A newer version was found: one click opens the update window.
+    private func sidebarUpdateCard(version: String) -> some View {
+        Button {
+            InfoTooltipPanel.shared.dismissAll()
+            updates.update()
+        } label: {
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(UI.lokiGreen)
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(updates.isReadyToInstall ? "Loki \(version) is ready" : "Loki \(version) is available")
+                        .font(UI.cardTitleFont)
+                        .foregroundStyle(UI.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    Text(updates.isReadyToInstall ? "Restart to update" : "Download and update")
+                        .font(UI.captionFont)
+                        .foregroundStyle(UI.lokiGreen)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous))
+        }
+        .buttonStyle(SidebarNavButtonStyle())
+        .background(RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous).fill(UI.lokiGreen.opacity(0.14)))
+        .actionTooltip(updates.isReadyToInstall
+                       ? "Loki \(version) is downloaded. Install it and reopen Loki"
+                       : "See what is new in Loki \(version), then download and install it", placement: .trailing)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(updates.isReadyToInstall
+                            ? "Loki \(version) is ready. Restart to update"
+                            : "Loki \(version) is available. Download and update")
     }
 
     private var sidebarFeedbackRow: some View {

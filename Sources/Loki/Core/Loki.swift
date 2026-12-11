@@ -87,6 +87,17 @@ final class LoginItemSettings {
         SMAppService.openSystemSettingsLoginItems()
     }
 
+    /// Open at login is on by default: the first launch from an Applications folder
+    /// turns it on, once. After that the choice is the user's (Settings, or macOS
+    /// Login Items). A copy run from anywhere else (Downloads, a build folder) waits,
+    /// so no login item ever points at a place the app won't stay.
+    func enableByDefaultOnce(defaults: UserDefaults = .standard, bundlePath: String = Bundle.main.bundlePath) async {
+        let key = "loginItemDefaultApplied"
+        guard !defaults.bool(forKey: key), bundlePath.contains("/Applications/") else { return }
+        defaults.set(true, forKey: key)
+        if !isEnabled { await setEnabled(true) }
+    }
+
     private func updateStatus() {
         let current = registrar.status
         // The session list includes modern registrations too. Only consult it
@@ -382,6 +393,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         applyAppearance(MainWindowModel.shared.appearance)
         setupMenuBar()
         statusItem.isVisible = Self.showInMenuBar
+        Task { await LoginItemSettings.shared.enableByDefaultOnce() }
         // Menu bar readout: samples only while a dot or figures are shown.
         MenuBarLookStore.shared.onChange = { [weak self] in self?.syncMenuBarReadout() }
         SystemStatsService.shared.onReadoutSample = { [weak self] in self?.renderMenuBarReadout() }
@@ -669,7 +681,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         hideIconMenuItem.title = controller.isIconHidden ? "Show floating icon" : "Hide floating icon"
         // Only builds that can update themselves (see UpdateChecker).
         checkUpdatesMenuItem.isHidden = !UpdateChecker.shared.isAvailable
-        checkUpdatesMenuItem.isEnabled = UpdateChecker.shared.canCheck
+        checkUpdatesMenuItem.title = UpdateChecker.shared.availableVersion.map {
+            UpdateChecker.shared.isReadyToInstall ? "Restart to Update to Loki \($0)" : "Update to Loki \($0)…"
+        } ?? "Check for Updates…"
+        checkUpdatesMenuItem.isEnabled = UpdateChecker.shared.canCheck || UpdateChecker.shared.availableVersion != nil
 
         updateActiveModelDisplay()
         let writingEnabled = MainWindowModel.shared.writingEnabled
@@ -826,7 +841,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     @objc private func checkForUpdatesAction() {
-        UpdateChecker.shared.checkNow()
+        UpdateChecker.shared.update()
     }
 
     @objc private func openMainWindowAction() {

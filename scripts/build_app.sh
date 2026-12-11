@@ -130,6 +130,10 @@ cat << PLIST > "$APP_DIR/Contents/Info.plist"
     <true/>
     <key>SUFeedURL</key>
     <string>$APPCAST_URL</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUAutomaticallyUpdate</key>
+    <true/>
     <key>LSMultipleInstancesProhibited</key>
     <true/>
     <key>NSSupportsAutomaticGraphicsSwitching</key>

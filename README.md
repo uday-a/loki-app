@@ -59,7 +59,7 @@ Every module has its own switch, and off means off: its timers, key listeners an
 3. This beta isn't notarized by Apple yet, so macOS blocks the first open. Open it once with right-click › **Open**, or go to System Settings › Privacy & Security and choose **Open Anyway**.
 4. Allow Accessibility when Loki asks. It needs this to read and replace the text at your caret.
 
-**Updates.** Loki checks this repository's latest release for new versions. On the second launch it asks before checking on its own; you can change that or check by hand in Settings › About, or from the menu bar icon. An update check downloads a small file from GitHub and nothing else.
+**Updates.** Loki checks this repository's latest release for new versions. It checks on its own about once a day and installs a new version when Loki next quits; you can turn either off or check by hand in Settings › About, or from the menu bar icon. An update check downloads a small file from GitHub and nothing else.
 
 ## Requirements
 

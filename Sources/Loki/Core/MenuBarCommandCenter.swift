@@ -131,6 +131,17 @@ public struct MenuBarCommandCenterView: View {
                     onOpenDashboard(.devMonitor)
                 }
             }
+            if let version = UpdateChecker.shared.availableVersion {
+                let ready = UpdateChecker.shared.isReadyToInstall
+                PopTextButton(title: ready ? "Restart to update" : "Update to \(version)",
+                              symbol: "arrow.down.circle.fill", weight: .medium, color: UI.lokiGreen,
+                              help: ready ? "Loki \(version) is downloaded. Install it and reopen Loki"
+                                          : "Loki \(version) is available. See what is new, then download and install it") {
+                    MenuBarCommandCenterController.shared.hide()
+                    UpdateChecker.shared.update()
+                }
+                .fixedSize(horizontal: true, vertical: false)
+            }
             TimelineView(.periodic(from: .now, by: 60)) { _ in
                 let seconds = Double(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000
                 let uptime = SystemStatsFormatting.formatUptime(seconds)

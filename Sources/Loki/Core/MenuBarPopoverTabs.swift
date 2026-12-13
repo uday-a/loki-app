@@ -235,10 +235,14 @@ private final class NativePopoverTabButton: NSButton {
     private func refreshAppearance() {
         let focused = window?.firstResponder === self
         contentTintColor = selectedTab || hovering || focused ? NSColor(Pop.ink) : NSColor(Pop.dim)
-        layer?.backgroundColor = NSColor(selectedTab ? UI.navSelectedFill : hovering || focused ? UI.navHoverFill : .clear).cgColor
-        focusCue.backgroundColor = NSColor(Pop.ink).cgColor
         focusCue.isHidden = !focused || selectedTab
-        attentionDot.backgroundColor = NSColor(Pop.attn).cgColor
+        // Layer colours are fixed when set: resolve them for this view's appearance,
+        // not the system's (Loki light on a dark Mac drew the dark fill).
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer?.backgroundColor = NSColor(selectedTab ? UI.navSelectedFill : hovering || focused ? UI.navHoverFill : .clear).cgColor
+            focusCue.backgroundColor = NSColor(Pop.ink).cgColor
+            attentionDot.backgroundColor = NSColor(Pop.attn).cgColor
+        }
     }
 }
 

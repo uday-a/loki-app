@@ -387,29 +387,47 @@ public final class SpeechToTextService {
         permissionsGranted = (microphoneAuthorized && speechRecognitionAuthorized)
     }
 
+    /// macOS shows its permission prompt only once. After "Don't Allow" a request
+    /// answers "denied" without asking, so open the Settings pane instead.
+    private func openPrivacySettings(_ pane: String) {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
     public func requestMicrophonePermission() async -> Bool {
+        if AVCaptureDevice.authorizationStatus(for: .audio) == .denied {
+            openPrivacySettings("Privacy_Microphone")
+            return false
+        }
         let granted = await AVCaptureDevice.requestAccess(for: .audio)
         refreshPermissionStatus()
         return granted
     }
 
     public func requestSpeechRecognitionPermission() async -> Bool {
-        let granted = await withCheckedContinuation { continuation in
-            SFSpeechRecognizer.requestAuthorization { status in
-                continuation.resume(returning: status == .authorized)
-            }
+        if SFSpeechRecognizer.authorizationStatus() == .denied {
+            openPrivacySettings("Privacy_SpeechRecognition")
+            return false
         }
+        let granted = await Self.speechAuthorization()
         refreshPermissionStatus()
         return granted
     }
 
-    public func requestPermissions() async -> Bool {
-        let micGranted = await AVCaptureDevice.requestAccess(for: .audio)
-        let speechGranted = await withCheckedContinuation { continuation in
-            SFSpeechRecognizer.requestAuthorization { status in
+    private static func speechAuthorization() async -> Bool {
+        await withCheckedContinuation { continuation in
+            // @Sendable: macOS calls this on its own queue. Without it the closure is
+            // main-actor isolated and Swift traps (LOKI-6, build 118).
+            SFSpeechRecognizer.requestAuthorization { @Sendable status in
                 continuation.resume(returning: status == .authorized)
             }
         }
+    }
+
+    public func requestPermissions() async -> Bool {
+        let micGranted = await AVCaptureDevice.requestAccess(for: .audio)
+        let speechGranted = await Self.speechAuthorization()
         microphoneAuthorized = micGranted
         speechRecognitionAuthorized = speechGranted
         permissionsGranted = micGranted && speechGranted
@@ -735,7 +753,9 @@ public final class SpeechToTextService {
         let format = inputNode.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else { return false }
         inputNode.removeTap(onBus: 0)
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
+        // @Sendable: the audio thread calls this. Without it the closure is
+        // main-actor isolated and Swift traps (same as LOKI-6).
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { @Sendable [weak self] buffer, _ in
             request.append(buffer)
             let level = Self.normalizedAudioLevel(from: buffer)
             Task { @MainActor [weak self] in

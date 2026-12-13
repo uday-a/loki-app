@@ -36,7 +36,7 @@
 | **Keep Awake** | Stop your Mac from sleeping: for a while, until a time, while an app runs, or while an AI coding agent is working. | `⌥K` *(opt-in)* |
 | **Clipboard** | Searchable copy history for text, images, files and colours. | `⌥V` |
 | **Windows** | Snap and tile windows from a picker, shortcuts, or by dragging to a screen edge. | `⌥W` |
-| **Prompts** | A library of saved prompts, pasted at the caret. | `⌥P` |
+| **Snippets** | A library of saved snippets, pasted at the caret. | `⌥P` |
 | **Redact** *(beta)* | Hides API keys and tokens from what Claude Code and Codex send. | |
 
 Plus utilities: App Manager, Disk Analyzer, System Stats, Power and Dev Monitor.
@@ -86,7 +86,7 @@ The model starts when you start typing, select text, or dictate with cleanup, an
 - **On your Mac.** Writing and Voice run on your Mac. No text, audio or clipboard content is sent anywhere.
 - **Crash reports only.** When Loki or its model process crashes, official builds send the crash details, never your text, to Sentry. Turn it off in Settings › About Loki. Builds you make from source send nothing.
 - **Passwords are skipped.** Loki never reads password fields, and Clipboard skips copies marked as secret and copies made in password managers.
-- **Your data is yours.** History, clipboard and saved prompts live in `~/Library/Application Support/Loki`, readable only by your user and left out of backups.
+- **Your data is yours.** History, clipboard and saved snippets live in `~/Library/Application Support/Loki`, readable only by your user and left out of backups.
 - **Nothing hidden.** The Permissions page shows what Loki has been granted and why it needs each one. No accounts, no ads, no analytics.
 
 ## Build from source
@@ -123,7 +123,7 @@ Dragging Loki to the Trash leaves a few things behind. To remove all of it:
 3. Remove what is left:
 
 ```bash
-# Your data: history, clipboard, prompts, settings, saved secrets
+# Your data: history, clipboard, snippets, settings, saved secrets
 rm -rf ~/Library/Application\ Support/Loki ~/.loki
 defaults delete com.uday.loki
 

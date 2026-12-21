@@ -61,9 +61,7 @@ public final class AppFilterStore {
     nonisolated public static let cacheFileURL: URL = {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         let dir = appSupport.appendingPathComponent("Loki", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [
-            .posixPermissions: 0o700
-        ])
+        PrivateFile.makeDirectory(dir)
         return dir.appendingPathComponent("installed_apps_filter_cache.json")
     }()
 
@@ -143,16 +141,7 @@ public final class AppFilterStore {
         let fileURL = Self.cacheFileURL
         Task.detached(priority: .background) {
             guard let data = try? JSONEncoder().encode(appsToSave) else { return }
-            do {
-                try data.write(to: fileURL, options: .atomic)
-                try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
-                var resourceValues = URLResourceValues()
-                resourceValues.isExcludedFromBackup = true
-                var mutableURL = fileURL
-                try? mutableURL.setResourceValues(resourceValues)
-            } catch {
-                // Ignore background cache write failures
-            }
+            PrivateFile.write(data, to: fileURL)       // a cache: a failed write is logged, the list is rebuilt next launch
         }
     }
 

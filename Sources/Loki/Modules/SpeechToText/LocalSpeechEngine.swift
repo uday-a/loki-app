@@ -87,7 +87,7 @@ final class LocalSpeechEngine {
     }
 
     /// A loaded model, ready to transcribe 16 kHz mono audio.
-    final class Transcriber: @unchecked Sendable {
+    final class Transcriber: Sendable {
         private let run: @Sendable ([Float]) async throws -> String
         init(run: @escaping @Sendable ([Float]) async throws -> String) { self.run = run }
         func transcribe(_ audio: [Float]) async throws -> String {

@@ -19,7 +19,7 @@ struct InlineWordView: View {
                 ForEach(choice.alternatives, id: \.self) { word in
                     Button { apply(word) } label: {
                         Text(verbatim: word).fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 6).padding(.vertical, 4)
+                            .padding(.horizontal, 6).padding(.vertical, UI.spaceXS)
                             .frame(maxWidth: .infinity)
                             .background(UI.writingAccent.opacity(0.16), in: RoundedRectangle(cornerRadius: 5))
                     }
@@ -35,8 +35,8 @@ struct InlineWordView: View {
             Text(choice.explanation ?? "“\(choice.word)” isn’t in the spelling dictionary.")
                 .foregroundStyle(UI.textSecondary).fixedSize(horizontal: false, vertical: true)
         }
-        .font(.system(size: 12)).foregroundStyle(UI.textPrimary)
-        .padding(12).frame(width: 280, alignment: .leading)
+        .font(UI.secondaryFont).foregroundStyle(UI.textPrimary)
+        .padding(UI.spaceMD).frame(width: 280, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
         .objectPanelSurface()
     }

@@ -97,13 +97,13 @@ struct VoiceOverlayPillView: View {
                        still: reduceMotion)
                 .frame(maxWidth: .infinity)
                 .frame(height: 22)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, UI.spaceXL)
                 .opacity(phase == .listening || phase == .processing ? 1 : 0.35)
                 .animation(reduceMotion ? nil : UI.Motion.standard, value: phase)
                 .allowsHitTesting(false)
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .top)
-        .tileSurface(cornerRadius: 22)                    // a v2 object: near-black, lit from the top
+        .tileSurface(cornerRadius: 22)                    // an object: near-black, lit from the top
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .animation(reduceMotion ? nil : transition, value: phase)
         .onChange(of: service.audioLevel) { _, level in
@@ -153,7 +153,7 @@ struct VoiceOverlayPillView: View {
                     .transition(.opacity)
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, UI.spaceMD)
         .padding(.top, 6)
         .frame(height: 58)
     }
@@ -441,19 +441,8 @@ public final class VoiceOverlayController {
         if let panel { return panel }
 
         let size = VoiceOverlayPillView.size
-        let panel = KeyablePanel(
-            contentRect: NSRect(origin: .zero, size: size),
-            styleMask: [.nonactivatingPanel, .borderless],
-            backing: .buffered,
-            defer: false
-        )
-        panel.level = .popUpMenu
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.hidesOnDeactivate = false
+        let panel = KeyablePanel.floating(size: size)
         panel.isMovableByWindowBackground = true
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         panel.contentView = FirstMouseHostingView(rootView: VoiceOverlayPillView())
 
         self.panel = panel

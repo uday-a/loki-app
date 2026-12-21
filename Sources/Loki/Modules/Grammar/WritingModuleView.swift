@@ -493,7 +493,7 @@ public struct WritingModuleView: View {
                             .actionTooltip("Load all \(displayed.count) rewrites")
                         }
                     }
-                    .padding(.top, 4)
+                    .padding(.top, UI.spaceXS)
                 }
             }
         }

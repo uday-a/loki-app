@@ -198,18 +198,7 @@ public final class WindowSnapHUDController {
 
     private func makePanelIfNeeded() -> KeyablePanel {
         if let panel { return panel }
-        let panel = KeyablePanel(
-            contentRect: NSRect(x: 0, y: 0, width: 496, height: 356),
-            styleMask: [.nonactivatingPanel, .borderless],
-            backing: .buffered,
-            defer: false
-        )
-        panel.level = .popUpMenu
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.hidesOnDeactivate = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        let panel = KeyablePanel.floating(size: CGSize(width: 496, height: 356))
 
         let hosting = FirstMouseHostingView(rootView: makeHUDView())
         panel.contentView = hosting
@@ -295,7 +284,7 @@ struct WindowSnapHUDView: View {
             }
             footer
         }
-        .padding(12)
+        .padding(UI.spaceMD)
         .frame(width: 496)
         .objectPanelSurface()
         .preferredColorScheme(windowModel.appearance.colorScheme)
@@ -319,8 +308,8 @@ struct WindowSnapHUDView: View {
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(UI.textSecondary)
                     .frame(width: 24, height: 24)
-                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(UI.tileFill))
-                    .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(UI.controlBorder, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous).fill(UI.tileFill))
+                    .overlay(RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous).strokeBorder(UI.controlBorder, lineWidth: 1))
             }
             .buttonStyle(ScalePressButtonStyle())
             .actionTooltip("Open Windows settings")
@@ -373,12 +362,12 @@ private struct HUDLayoutTile: View {
                     Keycap(layout.hudKeyLabel)
                 }
                 Text(layout.hudTitle)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(UI.captionFont)
                     .foregroundStyle(UI.textPrimary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(8)
+            .padding(UI.spaceSM)
             .frame(maxWidth: .infinity)
             .tileSurface(cornerRadius: 10)
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

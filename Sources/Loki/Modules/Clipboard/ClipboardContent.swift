@@ -175,6 +175,8 @@ enum ClipboardContent {
 /// (owner-only, not backed up). Same bytes, same file: a re-copy costs nothing.
 struct ClipboardBlobStore {
     let directory: URL?
+    /// Encrypts what's written; nil keeps files plain (tests).
+    var seal: FileSeal? = nil
 
     static var defaultDirectory: URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
@@ -183,27 +185,36 @@ struct ClipboardBlobStore {
     }
 
     func write(_ data: Data, ext: String) -> String? {
-        guard var directory else { return nil }
-        let name = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() + "." + ext
+        guard let directory else { return nil }
+        let name = (seal?.name(for: data) ?? SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()) + "." + ext
         let fm = FileManager.default
         if !fm.fileExists(atPath: directory.path) {
-            try? fm.createDirectory(at: directory, withIntermediateDirectories: true,
-                                    attributes: [.posixPermissions: 0o700])
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            try? directory.setResourceValues(values)
+            PrivateFile.makeDirectory(directory)
         }
         let url = directory.appendingPathComponent(name)
         if !fm.fileExists(atPath: url.path) {
-            guard (try? data.write(to: url, options: .atomic)) != nil else { return nil }
-            try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+            guard let stored = seal.map({ $0.seal(data) }) ?? data, PrivateFile.write(stored, to: url) else { return nil }
         }
         return name
     }
 
     func read(_ name: String) -> Data? {
         guard let directory else { return nil }
-        return try? Data(contentsOf: directory.appendingPathComponent(name))
+        guard let stored = try? Data(contentsOf: directory.appendingPathComponent(name)) else { return nil }
+        // A file from before encryption is still plain until `sealPlainFiles` reaches it.
+        return FileSeal.isSealed(stored) ? seal?.open(stored) : stored
+    }
+
+    /// Encrypts the files written before encryption existed. Safe beside the
+    /// main thread: `read` takes either form and every write is atomic.
+    func sealPlainFiles() {
+        guard let directory, let seal,
+              let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }
+        for url in files where !FileSeal.isSealed(fileAt: url) {
+            guard let plain = try? Data(contentsOf: url), let stored = seal.seal(plain),
+                  FileManager.default.fileExists(atPath: url.path) else { continue }
+            PrivateFile.write(stored, to: url)
+        }
     }
 
     /// Deletes every blob no item refers to (after deletes, trims and Clear).

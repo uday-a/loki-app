@@ -106,7 +106,7 @@ public struct GlassyTreemapView: View {
 
             ZStack(alignment: .bottom) {
                 // Background canvas
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous)
                     .fill(UI.surfaceRaised.opacity(0.15))
 
                 // Tiles
@@ -156,17 +156,17 @@ public struct GlassyTreemapView: View {
                 // Floating Inspection Glass Card (only in full-width treemap mode)
                 if showFloatingPill, let activeTile = tiles.first(where: { $0.id == (hoveredTileId ?? activeSelectedId) }) {
                     inspectionPill(for: activeTile)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 12)
+                        .padding(.horizontal, UI.spaceLG)
+                        .padding(.bottom, UI.spaceMD)
                         .transition(.asymmetric(
                             insertion: .opacity.combined(with: .scale(scale: 0.95)),
                             removal: .opacity
                         ))
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous)
                     .strokeBorder(UI.controlBorder.opacity(0.4), lineWidth: 0.8)
             )
         }
@@ -175,11 +175,11 @@ public struct GlassyTreemapView: View {
     private func treemapTileView(tile: TreemapTile, isHovered: Bool, isSelected: Bool) -> some View {
         ZStack {
             // Liquid glass background
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
                 .fill(tile.category.color.opacity(isSelected ? 0.45 : (isHovered ? 0.35 : 0.20)))
 
             // Specular glass shine
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [Color.white.opacity(isHovered ? 0.22 : 0.08), Color.clear],
@@ -189,7 +189,7 @@ public struct GlassyTreemapView: View {
                 )
 
             if !isSelected {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
                     .strokeBorder(isHovered ? tile.category.color.opacity(0.9) : Color.white.opacity(0.12),
                                   lineWidth: isHovered ? 1.4 : 0.8)
             }
@@ -234,7 +234,7 @@ public struct GlassyTreemapView: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     Text(tile.name)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(UI.cardTitleFont)
                         .foregroundStyle(UI.textPrimary)
                     if tile.isDirectory && tile.node.childCount > 0 {
                         Text("\(tile.node.childCount) items")
@@ -252,7 +252,7 @@ public struct GlassyTreemapView: View {
 
             VStack(alignment: .trailing, spacing: 1) {
                 Text(tile.formattedSize)
-                    .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                    .font(UI.cardTitleFont.monospacedDigit())
                     .foregroundStyle(UI.textPrimary)
                 Text(String(format: "%.1f%% of folder", tile.percentage * 100))
                     .font(.system(size: 10).monospacedDigit())
@@ -293,7 +293,7 @@ public struct GlassyTreemapView: View {
             }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 8)
+        .padding(.vertical, UI.spaceSM)
         .background(
             RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous)
                 .fill(UI.surfaceRaised)

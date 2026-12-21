@@ -92,14 +92,8 @@ public final class SystemStatsService {
     private(set) var popoverThermalState: ProcessInfo.ThermalState = .nominal
     public var feedbackMessage: String? = nil {
         didSet {
-            feedbackDismissTask?.cancel()
-            guard let msg = feedbackMessage else { return }
-            feedbackDismissTask = Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .seconds(5))
-                guard !Task.isCancelled, let self, self.feedbackMessage == msg else { return }
-                withAnimation(UI.Motion.quick) {
-                    self.feedbackMessage = nil
-                }
+            feedbackDismissTask = FeedbackMessage.clearLater(feedbackMessage, replacing: feedbackDismissTask) { [weak self] shown in
+                if self?.feedbackMessage == shown { self?.feedbackMessage = nil }
             }
         }
     }
@@ -937,15 +931,7 @@ public final class SystemStatsService {
                 self.extendedTask = nil
                 self.isRefreshingExtended = false
                 if let power { self.powerDetails = power }
-                if let ports {
-                    self.listeningPorts = ports
-                    self.hasScannedPorts = true
-                }
-                if let devList {
-                    self.devProcesses = devList
-                    self.orphanedProcesses = devList.filter(\.isOrphaned)
-                    self.hasScannedOrphans = true
-                }
+                self.takeIn(ports: ports, devProcesses: devList)
                 if let agentList {
                     self.activeAgents = agentList
                     self.hasScannedAgents = true
@@ -997,21 +983,26 @@ public final class SystemStatsService {
                 self.powerDetails = power
                 self.selfCost = selfCost
                 if let bluetooth { self.bluetoothDevices = bluetooth }
-                if let ports {
-                    self.listeningPorts = ports
-                    self.hasScannedPorts = true
-                }
-                if let devList {
-                    self.devProcesses = devList
-                    self.orphanedProcesses = devList.filter(\.isOrphaned)
-                    self.hasScannedOrphans = true
-                }
+                self.takeIn(ports: ports, devProcesses: devList)
                 self.hasScannedExtended = true
             }
         }
     }
 
     @discardableResult
+    /// Results of a ports / dev-process scan; nil means that scan didn't run.
+    private func takeIn(ports: [ListeningPortInfo]?, devProcesses: [DevProcessInfo]?) {
+        if let ports {
+            listeningPorts = ports
+            hasScannedPorts = true
+        }
+        if let devProcesses {
+            self.devProcesses = devProcesses
+            orphanedProcesses = devProcesses.filter(\.isOrphaned)
+            hasScannedOrphans = true
+        }
+    }
+
     public func terminatePortOwner(_ portInfo: ListeningPortInfo, force: Bool = false) -> Bool {
         let ok = PortInspector.terminatePortOwner(portInfo, force: force)
         if ok {

@@ -656,14 +656,12 @@ public enum AppCleanerProtection: Sendable {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
         process.arguments = ["bootout", "gui/\(uid)", url.path]
-        try? process.run()
-        process.waitUntilExit()
+        process.runToExit()
 
         let fallback = Process()
         fallback.executableURL = URL(fileURLWithPath: "/bin/launchctl")
         fallback.arguments = ["unload", url.path]
-        try? fallback.run()
-        fallback.waitUntilExit()
+        fallback.runToExit()
     }
 }
 

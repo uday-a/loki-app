@@ -21,10 +21,10 @@ private struct BatteryMeter: View {
                 context.clip(to: Path(CGRect(x: 0, y: 0, width: width, height: size.height)))
                 context.fill(cells, with: .color(tint))
             }
-            .padding(4)
+            .padding(UI.spaceXS)
             .background(RoundedRectangle(cornerRadius: 7).fill(Pop.pane))
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(tint.opacity(0.38)))
-            Capsule().fill(tint.opacity(0.45)).frame(width: 3).padding(.vertical, 8)
+            Capsule().fill(tint.opacity(0.45)).frame(width: 3).padding(.vertical, UI.spaceSM)
         }
         .accessibilityHidden(true)
     }
@@ -149,7 +149,7 @@ struct PowerPopoverView: View {
                             Text(wattage(draw)).font(.system(size: 23, weight: .semibold).monospacedDigit())
                         } else {
                             Text("Unavailable")
-                                .font(.system(size: 13, weight: .medium).monospacedDigit())
+                                .font(UI.bodyMediumFont.monospacedDigit())
                                 .foregroundStyle(Pop.dim)
                         }
                     }
@@ -158,7 +158,7 @@ struct PowerPopoverView: View {
                     adapter(battery)
                 }
                 .padding(.vertical, 9)
-                .padding(.trailing, 4)
+                .padding(.trailing, UI.spaceXS)
             }
             if battery.hasBattery {
                 HStack(alignment: .top, spacing: 0) {
@@ -171,7 +171,7 @@ struct PowerPopoverView: View {
                     vital("Battery temperature", "thermometer.medium", Pop.attn,
                           (battery.temperatureCelsius ?? sensorTemperature).map { String(format: "%.1f °C", $0) }, nil)
                 }
-                .padding(.vertical, 12)
+                .padding(.vertical, UI.spaceMD)
                 .frame(height: 90)
                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Pop.tile))
             }
@@ -196,12 +196,12 @@ struct PowerPopoverView: View {
                     Text("Charge unavailable").font(.headline).padding(.vertical, 6)
                 }
                 if let time = estimate(for: battery) {
-                    Text(time).font(.system(size: 12)).foregroundStyle(Pop.dim)
+                    Text(time).font(UI.secondaryFont).foregroundStyle(Pop.dim)
                 }
                 Spacer(minLength: 8)
                 Divider().padding(.bottom, 9)
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(battery.flowLabel).font(.system(size: 12)).foregroundStyle(Pop.dim)
+                    Text(battery.flowLabel).font(UI.secondaryFont).foregroundStyle(Pop.dim)
                     Spacer(minLength: 0)
                     Text(battery.batteryPowerWatts.map { wattage(abs($0)) } ?? "Unavailable")
                         .font(.system(size: battery.batteryPowerWatts == nil ? 13 : 18, weight: .semibold).monospacedDigit())
@@ -211,7 +211,7 @@ struct PowerPopoverView: View {
                 Text("No internal battery").font(.headline).padding(.top, 10)
             }
         }
-        .padding(16)
+        .padding(UI.spaceLG)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Pop.tile))
         .accessibilityElement(children: .combine)
@@ -221,7 +221,7 @@ struct PowerPopoverView: View {
         HStack(spacing: 8) {
             Image(systemName: "powerplug.fill").foregroundStyle(Pop.stats).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Power adapter").font(.system(size: 13, weight: .semibold))
+                Text("Power adapter").font(UI.cardTitleFont)
                 if battery.isPluggedIn, let rating = battery.adapterWatts {
                     Text("\(rating) W rated").font(.system(size: 11)).foregroundStyle(Pop.dim)
                 }
@@ -243,7 +243,7 @@ struct PowerPopoverView: View {
             Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true)
             Text(title)
         }
-        .font(.system(size: 13, weight: .semibold))
+        .font(UI.cardTitleFont)
     }
 
     private func vital(_ label: String, _ symbol: String, _ tint: Color, _ value: String?, _ detail: String?) -> some View {

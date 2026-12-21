@@ -337,15 +337,15 @@ public struct MainWindowView: View {
                     .foregroundStyle(UI.textPrimary)
                 Spacer()
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, UI.spaceLG)
             // The full-size content view starts behind the unified titlebar.
             // Keep the brand below its 52pt traffic-light strip.
             .padding(.top, 56)
             .padding(.bottom, 11)
 
             navRow(.home)
-                .padding(.horizontal, 8)
-                .padding(.bottom, 8)
+                .padding(.horizontal, UI.spaceSM)
+                .padding(.bottom, UI.spaceSM)
 
             ScrollViewReader { proxy in
                 ScrollView {
@@ -354,7 +354,7 @@ public struct MainWindowView: View {
                             sidebarGroup(group)
                         }
                     }
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, UI.spaceSM)
                     .padding(.bottom, 10)
                 }
                 .onChange(of: model.selection, initial: true) { _, selection in
@@ -371,15 +371,15 @@ public struct MainWindowView: View {
 
             if let version = updates.availableVersion {
                 sidebarUpdateCard(version: version)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, UI.spaceSM)
                     .padding(.bottom, 6)
             }
-            Divider().padding(.horizontal, 12)
+            Divider().padding(.horizontal, UI.spaceMD)
             sidebarFeedbackRow
-                .padding(.horizontal, 8)
-                .padding(.top, 4)
+                .padding(.horizontal, UI.spaceSM)
+                .padding(.top, UI.spaceXS)
             sidebarEngineCard
-                .padding(.horizontal, 8)
+                .padding(.horizontal, UI.spaceSM)
                 .padding(.bottom, 7)
         }
     }
@@ -471,7 +471,7 @@ public struct MainWindowView: View {
                 }
                 .foregroundStyle(UI.textMuted)
                 .padding(.leading, 10)
-                .padding(.trailing, 8)
+                .padding(.trailing, UI.spaceSM)
                 .frame(height: 24)
                 .contentShape(Rectangle())
             }
@@ -869,8 +869,8 @@ private struct FeedbackSheet: View {
                     .textSelection(.enabled)
                 Spacer()
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.horizontal, UI.spaceMD)
+            .padding(.vertical, UI.spaceSM)
             .insetWell()
 
             HStack {

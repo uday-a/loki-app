@@ -178,8 +178,7 @@ public final class PromptStore {
             let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
             let dir = base.appendingPathComponent("Loki", isDirectory: true)
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true,
-                                                     attributes: [.posixPermissions: 0o700])
+            PrivateFile.makeDirectory(dir)
             self.fileURL = dir.appendingPathComponent("prompts.json")
         }
 

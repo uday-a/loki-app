@@ -10,7 +10,7 @@ public struct GrammarIssue: Equatable, Sendable {
 
 /// The whole engine, loaded from the compiled files `GrammarDataBuilder`
 /// writes (memory-mapped, about 30 ms). Safe to call from any thread.
-public final class GrammarChecker: @unchecked Sendable {
+public final class GrammarChecker: Sendable {
     /// The files a data folder must hold.
     public static let files = ["grammar-rules.bin", "disambiguation.bin", "english-tags.bin",
                                "det_a.txt", "det_an.txt", "idiom-phrases.json"]

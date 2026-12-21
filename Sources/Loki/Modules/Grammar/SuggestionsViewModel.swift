@@ -227,30 +227,18 @@ public final class SuggestionsViewModel {
         self.isLoading = false
     }
 
-    public func presentEmptyWithCaret(_ caret: CaretInfo) {
+    public func presentEmptyWithCaret(_ caret: CaretInfo) { presentEmpty(caret: caret) }
+
+    public func presentEmpty() { presentEmpty(caret: nil) }
+
+    /// The card with nothing in it yet, to type into.
+    private func presentEmpty(caret: CaretInfo?) {
         spelling = nil
         suggestionBoxHeight = Self.suggestionBoxHeight(for: "")
         captureCurrentTargetApp()
         cancelStream()
         capturedWritingTargetIsSupported = true
         self.currentCaretInfo = caret
-        self.hasCaretTarget = false
-        self.originalText = ""
-        self.generatedText = ""
-        self.versionsByTone = [:]
-        self.currentVersionIndexByTone = [:]
-        self.copiedFeedback = false
-        self.errorMessage = nil
-        self.currentTone = Self.preferredInitialTone()
-    }
-
-    public func presentEmpty() {
-        spelling = nil
-        suggestionBoxHeight = Self.suggestionBoxHeight(for: "")
-        captureCurrentTargetApp()
-        cancelStream()
-        capturedWritingTargetIsSupported = true
-        self.currentCaretInfo = nil
         self.hasCaretTarget = false
         self.originalText = ""
         self.generatedText = ""

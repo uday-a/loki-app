@@ -8,7 +8,6 @@ public struct DevMonitorView: View {
     @Bindable private var windowModel = MainWindowModel.shared
     @State private var filterText: String = ""
     @State private var agentToForceQuit: AgentSessionInfo? = nil
-    @State private var portToForceQuit: ListeningPortInfo? = nil
     @State private var devProcToForceQuit: DevProcessInfo? = nil
     @State private var isConfirmingCleanOrphans: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -118,26 +117,6 @@ public struct DevMonitorView: View {
         } message: {
             if let agent = agentToForceQuit {
                 Text("Force quit \(agent.agentName) (PID \(String(agent.pid)))? Any unsaved agent session state will be lost.")
-            }
-        }
-        .confirmationDialog(
-            "Force quit \(portToForceQuit?.processName ?? "Listener")?",
-            isPresented: Binding(
-                get: { portToForceQuit != nil },
-                set: { if !$0 { portToForceQuit = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            if let port = portToForceQuit {
-                Button("Force quit", role: .destructive) {
-                    service.terminatePortOwner(port, force: true)
-                    portToForceQuit = nil
-                }
-            }
-            Button("Cancel", role: .cancel) { portToForceQuit = nil }
-        } message: {
-            if let port = portToForceQuit {
-                Text("Force quit \(port.processName) (PID \(String(port.pid))) listening on port \(String(port.port))?")
             }
         }
         .confirmationDialog(
@@ -335,7 +314,7 @@ public struct DevMonitorView: View {
                 .accessibilityAddTraits(.isHeader)
             if !service.hasScannedAgents && service.activeAgents.isEmpty {
                 LoadingRow("Reading coding sessions…")
-                    .padding(.vertical, 12)
+                    .padding(.vertical, UI.spaceMD)
             } else if service.activeAgents.isEmpty {
                 HStack(spacing: 8) {
                     Image(systemName: "brain.head.profile")
@@ -398,17 +377,7 @@ public struct DevMonitorView: View {
 
                 HStack(spacing: 8) {
                     if let dir = agent.projectDirectory, dir.path != "/" {
-                        Button {
-                            NSWorkspace.shared.activateFileViewerSelecting([dir])
-                        } label: {
-                            Label(dir.lastPathComponent, systemImage: "folder")
-                                .font(UI.captionFont)
-                                .foregroundStyle(UI.textSecondary)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                        }
-                        .buttonStyle(.plain)
-                        .actionTooltip("Reveal \(dir.path) in Finder")
+                        RevealFolderButton(folder: dir)
                         .layoutPriority(1)
                     }
 
@@ -471,7 +440,7 @@ public struct DevMonitorView: View {
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.vertical, UI.spaceSM)
         .background(isAlternate ? UI.surfaceRaised.opacity(0.15) : Color.clear)
     }
 
@@ -559,23 +528,7 @@ public struct DevMonitorView: View {
 
     private var portsCard: some View {
         SectionCard(title: "Listening ports", symbol: "network") {
-            ListeningPortsInspectorSection(
-                ports: service.listeningPorts,
-                hasScanned: service.hasScannedPorts,
-                filterText: $filterText,
-                onCopyURL: { info in
-                    let pb = NSPasteboard.general
-                    pb.clearContents()
-                    pb.setString(info.urlString, forType: .string)
-                    service.feedbackMessage = "Copied \(info.urlString) to clipboard."
-                },
-                onQuit: { info in
-                    service.terminatePortOwner(info, force: false)
-                },
-                onForceQuit: { info in
-                    portToForceQuit = info
-                }
-            )
+            ListeningPortsPanel(service: service, filterText: $filterText)
         }
     }
 
@@ -621,7 +574,7 @@ public struct DevMonitorView: View {
                 .accessibilityAddTraits(.isHeader)
             if !service.hasScannedOrphans && service.devProcesses.isEmpty {
                 LoadingRow("Reading developer runtimes…")
-                    .padding(.vertical, 12)
+                    .padding(.vertical, UI.spaceMD)
             } else if service.devProcesses.isEmpty {
                 HStack(spacing: 8) {
                     Image(systemName: "terminal")
@@ -673,30 +626,7 @@ public struct DevMonitorView: View {
                     }
                 }
 
-                HStack(spacing: 8) {
-                    if !proc.commandHint.isEmpty {
-                        Text(proc.commandHint)
-                            .font(UI.monoFont)
-                            .foregroundStyle(UI.textSecondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                            .help(proc.commandHint)
-                    }
-
-                    if let dir = proc.workingDirectory, dir.path != "/" {
-                        Button {
-                            NSWorkspace.shared.activateFileViewerSelecting([dir])
-                        } label: {
-                            Label(dir.lastPathComponent, systemImage: "folder")
-                                .font(UI.captionFont)
-                                .foregroundStyle(UI.textSecondary)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                        }
-                        .buttonStyle(.plain)
-                        .actionTooltip("Reveal \(dir.path) in Finder")
-                    }
-                }
+                DevProcessDetailLine(proc: proc)
             }
             // Name column is served before the Spacer, so it is never squeezed to half the row.
             .layoutPriority(1)
@@ -745,7 +675,7 @@ public struct DevMonitorView: View {
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.vertical, UI.spaceSM)
         .background(isAlternate ? UI.surfaceRaised.opacity(0.15) : Color.clear)
     }
 

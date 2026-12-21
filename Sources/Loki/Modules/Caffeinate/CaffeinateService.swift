@@ -500,25 +500,24 @@ enum LidSleepController {
     }
 
     /// Prompts once via macOS admin authentication to install `/etc/sudoers.d/loki-keepawake`.
+    /// Runs a shell command behind macOS's administrator password prompt.
+    /// True when it ran and succeeded. Blocks until the prompt is answered.
+    private nonisolated static func runAsAdministrator(_ cmd: String) -> Bool {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        proc.arguments = ["-e", "do shell script \"\(cmd)\" with administrator privileges"]
+        proc.standardOutput = FileHandle.nullDevice
+        proc.standardError = FileHandle.nullDevice
+        return proc.runToExit() && proc.terminationStatus == 0
+    }
+
     static func authorizeHelper() async -> Bool {
         if isAuthorized() { return true }
         return await Task.detached {
             // The draft is made in /etc (root only), never at a fixed name in /tmp,
             // where another program could plant a link for root to write through.
             let cmd = "T=$(/usr/bin/mktemp /private/etc/loki-keepawake.XXXXXX) && printf '%s\\n' '\(sudoersRule.trimmingCharacters(in: .newlines))' > $T && /usr/sbin/chown root:wheel $T && /bin/chmod 0440 $T && /usr/sbin/visudo -cf $T && /bin/mv $T \(sudoersPath) || { /bin/rm -f $T; exit 1; }"
-            let appleScript = "do shell script \"\(cmd)\" with administrator privileges"
-            let proc = Process()
-            proc.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-            proc.arguments = ["-e", appleScript]
-            proc.standardOutput = FileHandle.nullDevice
-            proc.standardError = FileHandle.nullDevice
-            do {
-                try proc.run()
-                proc.waitUntilExit()
-                return proc.terminationStatus == 0
-            } catch {
-                return false
-            }
+            return runAsAdministrator(cmd)
         }.value
     }
 
@@ -529,8 +528,7 @@ enum LidSleepController {
         proc.arguments = ["-n", "/usr/bin/pmset", "-a", "disablesleep", disabled ? "1" : "0"]
         proc.standardOutput = FileHandle.nullDevice
         proc.standardError = FileHandle.nullDevice
-        try? proc.run()
-        proc.waitUntilExit()
+        proc.runToExit()
     }
 
     /// Crash fail-safe on launch: if `/etc/sudoers.d/loki-keepawake` is installed,
@@ -546,19 +544,7 @@ enum LidSleepController {
         guard FileManager.default.fileExists(atPath: sudoersPath) else { return true }
         return await Task.detached {
             let cmd = "/usr/bin/pmset -a disablesleep 0 && /bin/rm -f \(sudoersPath)"
-            let appleScript = "do shell script \"\(cmd)\" with administrator privileges"
-            let proc = Process()
-            proc.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-            proc.arguments = ["-e", appleScript]
-            proc.standardOutput = FileHandle.nullDevice
-            proc.standardError = FileHandle.nullDevice
-            do {
-                try proc.run()
-                proc.waitUntilExit()
-                return proc.terminationStatus == 0
-            } catch {
-                return false
-            }
+            return runAsAdministrator(cmd)
         }.value
     }
 }

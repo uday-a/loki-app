@@ -153,7 +153,7 @@ struct PopupDeleteConfirm: View {
                 .buttonStyle(PanelButtonStyle())
                 .actionTooltip(cancelTooltip)
         }
-        .padding(.top, 4)
+        .padding(.top, UI.spaceXS)
     }
 }
 
@@ -185,5 +185,104 @@ struct PopupFooter: View {
         }
         .font(UI.captionFont)
         .foregroundStyle(UI.textSecondary)
+    }
+}
+
+/// ⌥1–4 in a list popup: the chosen text rewritten in a tone by the local model.
+struct PopupToneRewrite: Equatable {
+    /// This request: a cancelled one can never write into the next.
+    let id = UUID()
+    let itemID: UUID
+    let tone: TonePreset
+    var text = ""
+    var isDone = false
+    var failed = false
+    /// Why it failed, when it isn't the engine.
+    var failureText: String? = nil
+
+    static let failedMessage = "Couldn't rewrite. Start the engine in Models."
+    static let tooLongMessage = "Too long to rewrite here. Return uses the original."
+    /// A longer text would come back cut off.
+    static let maxCharacters = 4_000
+
+    /// Streams the rewrite of `text` into the popup's one rewrite slot, which
+    /// `read` and `write` reach. Returns the task to cancel, or nil when the
+    /// text is too long to try.
+    @MainActor
+    static func run(itemID: UUID, text: String, tone: TonePreset,
+                    read: @escaping @MainActor () -> PopupToneRewrite?,
+                    write: @escaping @MainActor (PopupToneRewrite) -> Void) -> Task<Void, Never>? {
+        var request = PopupToneRewrite(itemID: itemID, tone: tone)
+        if text.count > maxCharacters {
+            request.failed = true
+            request.isDone = true
+            request.failureText = tooLongMessage
+            write(request)
+            PopupPanelHost.announce(tooLongMessage)
+            return nil
+        }
+        write(request)
+        PopupPanelHost.announce("Rewriting, \(tone.displayTitle)")
+        let language = LanguagePreferences.shared.writingCode
+        return Task { @MainActor in
+            // Cancelling ends the stream without an error, so every step checks
+            // that this request is still the one shown.
+            @MainActor func shown() -> PopupToneRewrite? {
+                guard !Task.isCancelled, let shown = read(), shown.id == request.id else { return nil }
+                return shown
+            }
+            do {
+                for try await token in MLXClient.shared.streamRephrase(text: text, tone: tone, language: language) {
+                    guard var rewrite = shown() else { return }
+                    rewrite.text += token
+                    write(rewrite)
+                }
+                guard var rewrite = shown() else { return }
+                rewrite.text = SuggestionsViewModel.sanitizedGeneratedText(rewrite.text)
+                rewrite.failed = rewrite.text.isEmpty
+                rewrite.isDone = true
+                write(rewrite)
+                PopupPanelHost.announce(rewrite.failed ? failedMessage
+                                        : "Ready: \(rewrite.text.prefix(300)). Return pastes it, Escape goes back.")
+            } catch {
+                guard var rewrite = shown() else { return }
+                rewrite.failed = true
+                rewrite.isDone = true
+                write(rewrite)
+                PopupPanelHost.announce(failedMessage)
+            }
+        }
+    }
+}
+
+/// The tone version, streaming into a sunk well under the original (raised
+/// once it's ready to paste, like the rephrase card's slip).
+struct PopupRewriteSlip: View {
+    let rewrite: PopupToneRewrite
+    let accent: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(rewrite.tone.displayTitle)
+                .font(UI.captionFont)
+                .foregroundStyle(accent)
+            Group {
+                if rewrite.failed {
+                    Text(rewrite.failureText ?? PopupToneRewrite.failedMessage)
+                        .foregroundColor(UI.stateError)
+                } else if rewrite.text.isEmpty {
+                    Text("Rewriting…").foregroundColor(UI.textTertiary)
+                } else {
+                    Text(rewrite.text).foregroundColor(UI.textPrimary)
+                        + Text(rewrite.isDone ? "" : " ▍").foregroundColor(accent)
+                }
+            }
+            .font(UI.bodyFont)
+            .lineLimit(5)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(UI.spaceSM)
+        .objectSlip(isUp: rewrite.isDone && !rewrite.failed)
     }
 }

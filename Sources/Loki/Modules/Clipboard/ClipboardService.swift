@@ -213,7 +213,16 @@ enum ClipboardCapture {
 @Observable
 @MainActor
 public final class ClipboardService {
-    public static let shared = ClipboardService()
+    public static let shared: ClipboardService = {
+        if MLXServerController.isRunningUnderTests { return ClipboardService() }
+        guard let seal = FileSeal.keychain(account: "clipboard-key") else {
+            // Never fall back to plain files: keep this session in memory.
+            let service = ClipboardService(fileURL: nil)
+            service.persistenceError = keyUnavailableMessage
+            return service
+        }
+        return ClipboardService(seal: seal)
+    }()
 
     private static let enabledKey = "clipboard.isEnabled"
     private static let limitKey = "clipboard.historyLimit"
@@ -287,6 +296,7 @@ public final class ClipboardService {
     private var history: ClipboardHistory
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let fileURL: URL?
+    @ObservationIgnored private let seal: FileSeal?
     @ObservationIgnored let blobs: ClipboardBlobStore
     @ObservationIgnored private var indexStatus: IndexStatus
     @ObservationIgnored private let thumbnails: NSCache<NSString, NSImage> = {
@@ -307,20 +317,22 @@ public final class ClipboardService {
     init(
         defaults: UserDefaults = .standard,
         fileURL: URL? = ClipboardService.defaultFileURL,
-        initialItems: [ClipboardItem] = []
+        initialItems: [ClipboardItem] = [],
+        seal: FileSeal? = nil
     ) {
         self.defaults = defaults
         self.fileURL = fileURL
+        self.seal = seal
         let loadedIndex: IndexLoad
         if let fileURL {
-            loadedIndex = Self.load(from: fileURL)
+            loadedIndex = Self.load(from: fileURL, seal: seal)
         } else {
             loadedIndex = IndexLoad(items: initialItems, status: .memoryOnly)
         }
         let canUseBlobStore = loadedIndex.status != .unreadable && loadedIndex.status != .invalid
         self.blobs = ClipboardBlobStore(directory: canUseBlobStore
             ? fileURL?.deletingLastPathComponent().appendingPathComponent("Clipboard", isDirectory: true)
-            : nil)
+            : nil, seal: seal)
         self.isEnabled = defaults.object(forKey: Self.enabledKey) as? Bool ?? true
         let savedLimit = defaults.integer(forKey: Self.limitKey)
         self.historyLimit = savedLimit > 0 ? savedLimit : 500
@@ -338,11 +350,14 @@ public final class ClipboardService {
         // files only Clear's Undo still held (Undo doesn't outlive a quit).
         // A lossy recovery stays transient until the user changes history.
         if loadedIndex.status != .lossy {
-            if trimByAge() {
+            if trimByAge() || loadedIndex.needsSealing {
                 _ = save()
             } else if loadedIndex.status == .valid {
                 blobs.collectGarbage(keeping: history.referencedBlobs)
             }
+        }
+        if seal != nil {
+            DispatchQueue.global(qos: .utility).async { [blobs] in blobs.sealPlainFiles() }
         }
         scheduleResume()
         fileSize = (fileURL.flatMap { try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize } ?? 0) + blobs.totalSize()
@@ -586,6 +601,8 @@ public final class ClipboardService {
     private struct IndexLoad {
         let items: [ClipboardItem]
         let status: IndexStatus
+        /// A readable plain file from before encryption: rewrite it sealed.
+        var needsSealing = false
     }
 
     /// Decodes clipboard history items, skipping any single corrupted record
@@ -613,7 +630,7 @@ public final class ClipboardService {
         return IndexLoad(items: items, status: status)
     }
 
-    private static func load(from url: URL) -> IndexLoad {
+    private static func load(from url: URL, seal: FileSeal?) -> IndexLoad {
         let data: Data
         do {
             data = try Data(contentsOf: url)
@@ -624,7 +641,14 @@ public final class ClipboardService {
                     .contains(nsError.code)
             return IndexLoad(items: [], status: isMissing ? .missing : .unreadable)
         }
-        return decodeIndex(data)
+        guard FileSeal.isSealed(data) else {
+            var index = decodeIndex(data)
+            index.needsSealing = seal != nil && index.status == .valid
+            return index
+        }
+        // Sealed with a key we don't have: leave the file alone.
+        guard let plain = seal?.open(data) else { return IndexLoad(items: [], status: .unreadable) }
+        return decodeIndex(plain)
     }
 
     @discardableResult
@@ -639,7 +663,12 @@ public final class ClipboardService {
         encoder.dateEncodingStrategy = .iso8601
         let data: Data
         do {
-            data = try encoder.encode(history.items)
+            let plain = try encoder.encode(history.items)
+            guard let stored = seal.map({ $0.seal(plain) }) ?? plain else {
+                markSaveFailure()
+                return false
+            }
+            data = stored
         } catch {
             markSaveFailure()
             return false
@@ -685,6 +714,7 @@ public final class ClipboardService {
     }
 
     static let unreadableIndexMessage = "Clipboard history could not be read. Saved data and rich copies are preserved; new text copies stay in memory until Loki quits."
+    static let keyUnavailableMessage = "Loki could not get its clipboard key from your Keychain. Saved history is untouched; new copies stay in memory until Loki quits."
     static let saveFailureMessage = "Clipboard changes could not be saved. Check that Loki can write to Application Support and that your disk has space."
     static let protectionFailureMessage = "Clipboard history was saved, but its privacy protections could not be applied. Check Loki's access in Application Support."
 }

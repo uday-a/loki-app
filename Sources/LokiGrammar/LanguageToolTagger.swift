@@ -8,7 +8,7 @@ import Foundation
 
 extension LanguageToolRules {
     /// Word → readings (stem + Penn tag), from LanguageTool's English dictionary.
-    final class Tagger: @unchecked Sendable {
+    final class Tagger: Sendable {
         // One packed blob, words sorted by UTF-8 bytes, looked up by binary search.
         // Layout: header (8 x UInt32: magic, words, word bytes, readings, lemmas,
         // lemma bytes, tag bytes, word forms), then UInt32 arrays word offsets,

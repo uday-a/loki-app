@@ -117,8 +117,8 @@ private struct HeaderStatusPill: View {
                 .foregroundStyle(UI.textSecondary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
+        .padding(.horizontal, UI.spaceSM)
+        .padding(.vertical, UI.spaceXS)
         .background(Capsule(style: .continuous).fill(UI.surfaceInset))
         .overlay(Capsule(style: .continuous).strokeBorder(UI.controlBorder, lineWidth: 1))
         .actionTooltip(tooltip)
@@ -574,6 +574,95 @@ struct ListenerScopeSummary: View {
     }
 }
 
+/// Second line of a dev-process row: the command, then its working folder.
+struct DevProcessDetailLine: View {
+    let proc: DevProcessInfo
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if !proc.commandHint.isEmpty {
+                Text(proc.commandHint)
+                    .font(UI.monoFont)
+                    .foregroundStyle(UI.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(proc.commandHint)
+            }
+
+            if let dir = proc.workingDirectory, dir.path != "/" {
+                RevealFolderButton(folder: dir)
+            }
+        }
+    }
+}
+
+/// A folder's name; a click shows the folder in Finder.
+struct RevealFolderButton: View {
+    let folder: URL
+
+    var body: some View {
+        Button {
+            NSWorkspace.shared.activateFileViewerSelecting([folder])
+        } label: {
+            Label(folder.lastPathComponent, systemImage: "folder")
+                .font(UI.captionFont)
+                .foregroundStyle(UI.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+        .buttonStyle(.plain)
+        .actionTooltip("Reveal \(folder.path) in Finder")
+    }
+}
+
+/// The listening-ports list wired to the stats service, with its own
+/// force-quit confirmation. System Stats and Dev Monitor both show it.
+struct ListeningPortsPanel: View {
+    @Bindable var service: SystemStatsService
+    @Binding var filterText: String
+    @State private var portToForceQuit: ListeningPortInfo?
+
+    var body: some View {
+        ListeningPortsInspectorSection(
+            ports: service.listeningPorts,
+            hasScanned: service.hasScannedPorts,
+            filterText: $filterText,
+            onCopyURL: { info in
+                let pb = NSPasteboard.general
+                pb.clearContents()
+                pb.setString(info.urlString, forType: .string)
+                service.feedbackMessage = "Copied \(info.urlString) to clipboard."
+            },
+            onQuit: { info in
+                service.terminatePortOwner(info, force: false)
+            },
+            onForceQuit: { info in
+                portToForceQuit = info
+            }
+        )
+        .confirmationDialog(
+            "Force quit \(portToForceQuit?.processName ?? "Listener")?",
+            isPresented: Binding(
+                get: { portToForceQuit != nil },
+                set: { if !$0 { portToForceQuit = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let port = portToForceQuit {
+                Button("Force quit", role: .destructive) {
+                    service.terminatePortOwner(port, force: true)
+                    portToForceQuit = nil
+                }
+            }
+            Button("Cancel", role: .cancel) { portToForceQuit = nil }
+        } message: {
+            if let port = portToForceQuit {
+                Text("Force quit \(port.processName) (PID \(String(port.pid))) listening on port \(String(port.port))? Unsaved work or connections will end immediately.")
+            }
+        }
+    }
+}
+
 struct ListeningPortsInspectorSection: View {
     let ports: [ListeningPortInfo]
     let hasScanned: Bool
@@ -600,7 +689,7 @@ struct ListeningPortsInspectorSection: View {
         if !hasScanned && ports.isEmpty {
             LoadingRow("Reading listening ports…")
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 16)
+            .padding(.vertical, UI.spaceLG)
         } else if ports.isEmpty {
             HStack(spacing: 8) {
                 Image(systemName: "network.slash")
@@ -629,9 +718,9 @@ struct ListeningPortsInspectorSection: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous)
                     .strokeBorder(UI.controlBorder.opacity(0.5), lineWidth: 1)
             )
         }
@@ -762,7 +851,7 @@ struct ListeningPortsInspectorSection: View {
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.vertical, UI.spaceSM)
         .background(isAlternate ? UI.surfaceRaised.opacity(0.15) : Color.clear)
     }
 
@@ -836,7 +925,7 @@ struct OrphanedProcessesInspectorSection: View {
         if !hasScanned && processes.isEmpty {
             LoadingRow("Reading orphaned developer processes…")
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 16)
+            .padding(.vertical, UI.spaceLG)
         } else if processes.isEmpty {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")
@@ -865,9 +954,9 @@ struct OrphanedProcessesInspectorSection: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous)
                     .strokeBorder(UI.controlBorder.opacity(0.5), lineWidth: 1)
             )
         }
@@ -894,29 +983,7 @@ struct OrphanedProcessesInspectorSection: View {
                         .foregroundStyle(UI.textTertiary)
                 }
 
-                HStack(spacing: 8) {
-                    if !proc.commandHint.isEmpty {
-                        Text(proc.commandHint)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(UI.textSecondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                            .help(proc.commandHint)
-                    }
-
-                    if let dir = proc.workingDirectory, dir.path != "/" {
-                        Button {
-                            NSWorkspace.shared.activateFileViewerSelecting([dir])
-                        } label: {
-                            Label(dir.lastPathComponent, systemImage: "folder")
-                                .font(UI.captionFont)
-                                .foregroundStyle(UI.textSecondary)
-                                .lineLimit(1)
-                        }
-                        .buttonStyle(.plain)
-                        .actionTooltip("Reveal \(dir.path) in Finder")
-                    }
-                }
+                DevProcessDetailLine(proc: proc)
             }
 
             Spacer(minLength: 8)
@@ -965,7 +1032,7 @@ struct OrphanedProcessesInspectorSection: View {
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.vertical, UI.spaceSM)
         .background(isAlternate ? UI.surfaceRaised.opacity(0.15) : Color.clear)
     }
 }

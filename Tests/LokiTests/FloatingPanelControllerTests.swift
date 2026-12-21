@@ -225,12 +225,12 @@ struct FloatingPanelControllerTests {
         weak var weakClipboardPanel: NSPanel?
         autoreleasepool {
             clipboard.show()
-            let clipboardPanel = reflectedPanel(of: clipboard)
+            let clipboardPanel = clipboard.panel
             weakClipboardPanel = clipboardPanel
             #expect(clipboardPanel != nil)
             clipboard.hide()
         }
-        #expect(reflectedPanel(of: clipboard) == nil)
+        #expect(clipboard.panel == nil)
         await settle { weakClipboardPanel == nil }
         #expect(weakClipboardPanel == nil)
 
@@ -239,12 +239,12 @@ struct FloatingPanelControllerTests {
         weak var weakPromptsPanel: NSPanel?
         autoreleasepool {
             prompts.show()
-            let promptsPanel = reflectedPanel(of: prompts)
+            let promptsPanel = prompts.panel
             weakPromptsPanel = promptsPanel
             #expect(promptsPanel != nil)
             prompts.hide()
         }
-        #expect(reflectedPanel(of: prompts) == nil)
+        #expect(prompts.panel == nil)
         await settle { weakPromptsPanel == nil }
         #expect(weakPromptsPanel == nil)
 

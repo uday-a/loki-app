@@ -37,7 +37,7 @@ struct AppCleanerSafetyTests {
             #expect(Set(selected.map(\.category)) == allowed, "the actual Reset action must use the allowlist")
             return (selected.count, selected.reduce(0) { $0 + $1.bytes }, app.residuals.filter { !$0.isSelected }, [], nil)
         }
-        let result = try await service.resetAppState(for: app.id)
+        let result = await service.resetAppState(for: app.id)
         #expect(result.trashedCount == 3 && result.trashedBytes == 300)
         let kept = Set(ResidualCategory.allCases).subtracting(allowed)
         #expect(Set(service.apps.first?.residuals.map(\.category) ?? []) == kept)
@@ -120,7 +120,7 @@ struct AppCleanerSafetyTests {
             return false
         }
 
-        let result = try await service.purgeCaches(for: confirmed.id, expectedApp: confirmed)
+        let result = await service.purgeCaches(for: confirmed.id, expectedApp: confirmed)
 
         #expect(result.trashedCount == 0 && result.trashedBytes == 0)
         #expect(service.trashErrorMessage?.contains("changed since the scan") == true)
@@ -231,11 +231,11 @@ struct AppCleanerSafetyTests {
             let selected = app.residuals.filter(\.isSelected)
             return (selected.count, selected.reduce(0) { $0 + $1.bytes }, app.residuals.filter { !$0.isSelected }, [], nil)
         }
-        let cleanup = Task { try await service.purgeCaches(for: first.id) }
+        let cleanup = Task { await service.purgeCaches(for: first.id) }
         for _ in 0..<200 where resumeQuit == nil { try await Task.sleep(for: .milliseconds(5)) }
         let quit = try #require(resumeQuit)
         #expect(service.isTrashing)
-        let overlap = try await service.uninstallApp(for: other.id)
+        let overlap = await service.uninstallApp(for: other.id)
         #expect(overlap.trashedCount == 0)
 
         // A scan replaces/reorders the list and discovers another path while

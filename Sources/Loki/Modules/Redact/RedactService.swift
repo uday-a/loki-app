@@ -675,7 +675,7 @@ final class RedactService {
         do {
             try Data(text.utf8).write(to: url, options: .atomic)
             // Codex keeps it owner-only (it can hold MCP tokens); a write keeps an existing mode.
-            if !existed { try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path) }
+            if !existed { PrivateFile.protect(url) }
             log.notice("saved \(url.path, privacy: .public)")
             return true
         } catch {

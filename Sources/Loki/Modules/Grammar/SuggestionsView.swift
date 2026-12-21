@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The rephrase card in the v2 object style (design system §0): on glass, a
+/// The rephrase card in the object style (design system §0): on glass, a
 /// tone track whose raised key slides to the chosen tone, the original in a
 /// sunk well, and the suggestion as a slip that sits up on its ledge only
 /// once it's ready to apply.
@@ -27,7 +27,7 @@ public struct SuggestionsView: View {
             // 1. Header: tone track + Settings/Close
             HStack(spacing: 6) {
                 toneTrack
-                    .padding(.trailing, 4)
+                    .padding(.trailing, UI.spaceXS)
 
                 Button {
                     viewModel.dismiss()
@@ -107,7 +107,7 @@ public struct SuggestionsView: View {
                     .font(UI.bodyFont)
                     .foregroundColor(UI.textPrimary)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, UI.spaceSM)
                     .frame(minHeight: 38)
                     .insetWell(cornerRadius: UI.controlRadius)     // sunk: the text as it is
                     .lineLimit(3, reservesSpace: true)   // fixed height: the panel is measured once
@@ -224,7 +224,7 @@ public struct SuggestionsView: View {
                         Text(viewModel.appliesWhenReady ? "Applying when ready" : "Apply")
                             .font(.system(size: 12, weight: .semibold))
                         Text("⌘↩")
-                            .font(.system(size: 11, weight: .medium))
+                            .font(UI.captionFont)
                             .foregroundStyle(UI.selectedText.opacity(0.65))
                     }
                     .lineLimit(1)

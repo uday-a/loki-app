@@ -74,7 +74,7 @@ public struct HistoryView: View {
                     }
                     .buttonStyle(PanelButtonStyle())
                     .actionTooltip("Open the rephrase card at your cursor")
-                    .padding(.top, 4)
+                    .padding(.top, UI.spaceXS)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 52)
@@ -115,7 +115,7 @@ public struct HistoryView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
                             .fill(UI.surfaceRaised.opacity(0.35))
                     )
                 }

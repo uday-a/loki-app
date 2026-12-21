@@ -521,7 +521,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
 
-        // Right-click menu: a native mirror of the popover (design system v2
+        // Right-click menu: a native mirror of the popover (design system
         // §3). Titles are refreshed in menuWillOpen; shortcuts are rebindable,
         // so titles show the live binding instead of fixed key equivalents.
         let menu = NSMenu()
@@ -738,13 +738,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         openMainWindow(section: .power)
     }
 
+    /// Closes the status menu, then runs `work` once the app below has its
+    /// caret back. macOS gives no callback for that moment, so it's a short wait.
+    private func afterMenuCloses(delay: TimeInterval = 0.05, _ work: @escaping @MainActor () -> Void) {
+        statusItem.menu?.cancelTracking()
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            MainActor.assumeIsolated { work() }
+        }
+    }
+
     @objc private func openDevMonitorAction() {
         openMainWindow(section: .devMonitor)
     }
 
     @objc private func openPromptsPopupAction() {
-        statusItem.menu?.cancelTracking()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        afterMenuCloses {
             PromptsPopupController.shared.show()
         }
     }
@@ -754,8 +762,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     @objc private func openWindowPickerAction() {
-        statusItem.menu?.cancelTracking()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        afterMenuCloses {
             WindowSnapHUDController.shared.show()
         }
     }
@@ -770,8 +777,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     @objc private func openClipboardHistoryAction() {
-        statusItem.menu?.cancelTracking()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        afterMenuCloses {
             ClipboardPopupController.shared.show()
         }
     }
@@ -785,8 +791,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     @objc private func toggleVoiceDictationAction() {
-        statusItem.menu?.cancelTracking()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        afterMenuCloses {
             SpeechToTextService.shared.toggleRecording()
         }
     }
@@ -807,15 +812,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     @objc private func triggerAction() {
-        statusItem.menu?.cancelTracking()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+        afterMenuCloses(delay: 0.12) {
             HotkeyManager.shared.triggerAssistant()
         }
     }
 
     @objc private func openCardAction() {
-        statusItem.menu?.cancelTracking()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        afterMenuCloses {
             guard WritingModule.isEnabled else { return }
             let caret = AccessibilityService.shared.getCaretContext()
             FloatingPanelController.shared.show(for: caret)

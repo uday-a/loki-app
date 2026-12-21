@@ -281,7 +281,7 @@ struct HoverSuggestionsView: View {
         .padding(UI.rowSpacing)
         .frame(width: 360, height: Self.panelHeight(for: model))
         .onChange(of: Self.panelHeight(for: model)) { onHeightChanged() }
-        .objectPanelSurface()            // v2: the same glass as the rephrase card
+        .objectPanelSurface()            // the same glass as the rephrase card
         .preferredColorScheme(MainWindowModel.shared.appearance.colorScheme)
         .onHover { hovering in
             onHoverChanged(hovering)
@@ -298,21 +298,7 @@ struct HoverSuggestionsView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundColor(UI.textPrimary)
             Spacer()
-            Button {
-                onOpenEditor()
-            } label: {
-                HStack(spacing: 3) {
-                    Text("Rephrase card")
-                    Image(systemName: "arrow.up.right")
-                }
-                .font(.system(size: 10, weight: .medium))
-                .foregroundColor(UI.textSecondary)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(UI.insetFill, in: Capsule())
-            }
-            .buttonStyle(ScalePressButtonStyle())
-            .actionTooltip("Open the rephrase card")
+            RephraseCardLink(action: onOpenEditor)
         }
 
         if !model.sourceText.isEmpty {
@@ -322,8 +308,8 @@ struct HoverSuggestionsView: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
+                .padding(.horizontal, UI.spaceSM)
+                .padding(.vertical, UI.spaceXS)
                 .insetWell(cornerRadius: UI.keycapRadius)      // sunk: the text as it is
         }
 
@@ -335,7 +321,7 @@ struct HoverSuggestionsView: View {
                     suggestionRow(tone, isDefault: tone == defaultTone)
                 }
             }
-            .padding(.bottom, 12)      // the fade's height, so the last row scrolls clear of it
+            .padding(.bottom, UI.spaceMD)      // the fade's height, so the last row scrolls clear of it
         }
         // Rows dissolve at the panel's edge instead of being cut by it (as in PopupListViewport).
         .mask {
@@ -359,21 +345,7 @@ struct HoverSuggestionsView: View {
                 ProgressView()
                     .controlSize(.mini)
             }
-            Button {
-                onOpenEditor()
-            } label: {
-                HStack(spacing: 3) {
-                    Text("Rephrase card")
-                    Image(systemName: "arrow.up.right")
-                }
-                .font(.system(size: 10, weight: .medium))
-                .foregroundColor(UI.textSecondary)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(UI.insetFill, in: Capsule())
-            }
-            .buttonStyle(ScalePressButtonStyle())
-            .actionTooltip("Open the rephrase card")
+            RephraseCardLink(action: onOpenEditor)
         }
 
         ScrollView {
@@ -385,7 +357,7 @@ struct HoverSuggestionsView: View {
                             ProgressView()
                                 .controlSize(.small)
                             Text("Checking your writing…")
-                                .font(.system(size: 12))
+                                .font(UI.secondaryFont)
                                 .foregroundColor(UI.textSecondary)
                         }
                         .padding(10)
@@ -402,7 +374,7 @@ struct HoverSuggestionsView: View {
                         .insetWell(cornerRadius: UI.controlRadius)
                     } else {
                         Text("Nothing checked here yet. Open the rephrase card to rewrite it.")
-                            .font(.system(size: 12))
+                            .font(UI.secondaryFont)
                             .foregroundColor(UI.textSecondary)
                             .padding(10)
                     }
@@ -461,7 +433,7 @@ struct HoverSuggestionsView: View {
             }
             .padding(10)
             .objectSlip(isUp: true)         // a found fix is ready to apply
-            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous))
         }
         .buttonStyle(ScalePressButtonStyle())
         .actionTooltip(isDefault ? "Apply this fix (↩)" : "Apply this fix")
@@ -564,5 +536,26 @@ struct HoverSuggestionsView: View {
             if case .loaded = state { return true }
             return false
         }())
+    }
+}
+
+/// Small pill in the hover list's header that opens the full rephrase card.
+private struct RephraseCardLink: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 3) {
+                Text("Rephrase card")
+                Image(systemName: "arrow.up.right")
+            }
+            .font(.system(size: 10, weight: .medium))
+            .foregroundColor(UI.textSecondary)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(UI.insetFill, in: Capsule())
+        }
+        .buttonStyle(ScalePressButtonStyle())
+        .actionTooltip("Open the rephrase card")
     }
 }

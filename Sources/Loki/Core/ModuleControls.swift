@@ -36,7 +36,7 @@ public struct SearchFieldWell<Accessory: View>: View {
         switch surface {
         case .card:
             fieldContent
-                .padding(.horizontal, 12)
+                .padding(.horizontal, UI.spaceMD)
                 .padding(.vertical, 7)
                 .cardSurface()
         case .inset:
@@ -49,10 +49,10 @@ public struct SearchFieldWell<Accessory: View>: View {
                 .padding(.horizontal, 7)
                 .frame(height: 26)
                 .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
                         .fill(UI.surfaceRaised.opacity(0.35))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
                                 .strokeBorder(UI.controlBorder.opacity(0.4), lineWidth: 0.8)
                         )
                 )

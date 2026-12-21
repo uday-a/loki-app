@@ -280,7 +280,7 @@ public struct ClipboardView: View {
                 Text(count.formatted()).monospacedDigit().foregroundStyle(UI.textSecondary)
             }
             .font(UI.secondaryFont).fontWeight(selected ? .semibold : .regular)
-            .padding(.horizontal, 8).frame(height: 24)
+            .padding(.horizontal, UI.spaceSM).frame(height: 24)
             .background(RoundedRectangle(cornerRadius: UI.controlRadius).fill(selected ? UI.navSelectedFill : .clear))
             .contentShape(Rectangle())
         }

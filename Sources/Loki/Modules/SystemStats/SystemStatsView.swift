@@ -10,7 +10,6 @@ public struct SystemStatsView: View {
     @State private var orphanFilter: String = ""
     @State private var appFilter: String = ""
     @State private var procToForceQuit: ProcessMetric? = nil
-    @State private var portToForceQuit: ListeningPortInfo? = nil
     @State private var orphanToForceQuit: DevProcessInfo? = nil
     @State private var isConfirmingCleanOrphans: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -132,28 +131,6 @@ public struct SystemStatsView: View {
             }
         } message: {
             Text("Are you sure you want to force quit \(procToForceQuit?.name ?? "this application") (PID \(String(procToForceQuit?.id ?? 0)))? Any unsaved work or state will be lost immediately.")
-        }
-        .confirmationDialog(
-            "Force quit \(portToForceQuit?.processName ?? "Listener")?",
-            isPresented: Binding(
-                get: { portToForceQuit != nil },
-                set: { if !$0 { portToForceQuit = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            if let port = portToForceQuit {
-                Button("Force quit", role: .destructive) {
-                    service.terminatePortOwner(port, force: true)
-                    portToForceQuit = nil
-                }
-            }
-            Button("Cancel", role: .cancel) {
-                portToForceQuit = nil
-            }
-        } message: {
-            if let port = portToForceQuit {
-                Text("Force quit \(port.processName) (PID \(String(port.pid))) listening on port \(String(port.port))? Unsaved work or connections will end immediately.")
-            }
         }
         .confirmationDialog(
             "Force quit \(orphanToForceQuit?.name ?? "Process")?",
@@ -455,23 +432,7 @@ public struct SystemStatsView: View {
                     }
                 }
 
-                ListeningPortsInspectorSection(
-                    ports: service.listeningPorts,
-                    hasScanned: service.hasScannedPorts,
-                    filterText: $portsFilter,
-                    onCopyURL: { info in
-                        let pb = NSPasteboard.general
-                        pb.clearContents()
-                        pb.setString(info.urlString, forType: .string)
-                        service.feedbackMessage = "Copied \(info.urlString) to clipboard."
-                    },
-                    onQuit: { info in
-                        service.terminatePortOwner(info, force: false)
-                    },
-                    onForceQuit: { info in
-                        portToForceQuit = info
-                    }
-                )
+                ListeningPortsPanel(service: service, filterText: $portsFilter)
             }
         }
     }
@@ -549,7 +510,7 @@ public struct SystemStatsView: View {
             if service.topProcesses.isEmpty {
                 LoadingRow("Reading running applications…")
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 16)
+                .padding(.vertical, UI.spaceLG)
             } else {
                 VStack(spacing: 0) {
 
@@ -734,9 +695,9 @@ public struct SystemStatsView: View {
                         }
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
                         .strokeBorder(UI.controlBorder.opacity(0.4), lineWidth: 0.8)
                 )
             }

@@ -111,11 +111,11 @@ private struct FeedbackPillView: View {
                 .foregroundStyle(UI.textPrimary)
                 .monospacedDigit()
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, UI.spaceLG)
         .frame(height: 40)
         .fixedSize()
-        .tileSurface(cornerRadius: 20)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .tileSurface(cornerRadius: UI.objectPanelRadius)
+        .clipShape(RoundedRectangle(cornerRadius: UI.objectPanelRadius, style: .continuous))
         .preferredColorScheme(MainWindowModel.shared.appearance.colorScheme)
         .accessibilityHidden(true)                       // announced instead
     }

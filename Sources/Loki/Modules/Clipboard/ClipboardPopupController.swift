@@ -22,18 +22,7 @@ final class ClipboardPopupModel {
         }
     }
     private var fallbackSelection = 0
-    /// ⌥1–4: the chosen text rewritten in a tone by the local model.
-    struct Rewrite: Equatable {
-        /// This request: a cancelled one can never write into the next.
-        let id = UUID()
-        let itemID: UUID
-        let tone: TonePreset
-        var text = ""
-        var isDone = false
-        var failed = false
-        /// Why it failed, when it isn't the engine.
-        var failureText: String? = nil
-    }
+    typealias Rewrite = PopupToneRewrite
     var rewrite: Rewrite?
     /// Return will only copy: opened from Loki's own window.
     var copyOnly = false
@@ -103,62 +92,17 @@ final class ClipboardPopupController {
     static let shared = ClipboardPopupController()
     static let size = CGSize(width: 440, height: 420)
 
-    enum KeyAction: Equatable {
-        case close, paste, pastePlain, copyOnly, togglePin, up, down, deleteBackward, deleteItem
-        case quickPaste(Int)          // 1…9
-        case rewrite(Int)             // ⌥1…⌥4: tone 1…4
-        case type(String)
-        case ignore                   // consumed, does nothing (Tab, ←→, F-keys)
-        case passThrough              // closes the popup and lets the key through (⌘Tab, ⌘Space…)
-    }
+    typealias KeyAction = PopupListKeyAction
+    typealias LetterKeys = PopupLetterKeys
 
-    /// Digit row key codes for ⌘1…⌘9 (ANSI: 1 2 3 4 5 6 7 8 9).
-    nonisolated private static let digitKeyCodes: [Int64] = [18, 19, 20, 21, 23, 22, 26, 28, 25]
-
-    /// Key codes of the letters used with ⌘/⌃ (P, N), for the current layout:
-    /// on Dvorak or Colemak, P isn't ANSI key 35.
-    struct LetterKeys: Equatable, Sendable {
-        var p: Int64 = 35
-        var n: Int64 = 45
-    }
-
-    /// The popup's keys. A pure function so the rules are testable.
+    /// The popup's keys (⇧Return pastes as plain text here).
     nonisolated static func keyAction(keyCode: Int64, flags: CGEventFlags, characters: String,
                                       letters: LetterKeys = LetterKeys()) -> KeyAction {
-        let command = flags.contains(.maskCommand), control = flags.contains(.maskControl)
-        let option = flags.contains(.maskAlternate)
-        switch keyCode {
-        case 53: return .close                                    // Esc
-        case 36, 76:                                              // Return, keypad Enter
-            if option { return .copyOnly }                        // ⌥ copies only
-            return flags.contains(.maskShift) ? .pastePlain : .paste
-        case 126: return .up
-        case 125: return .down
-        case 51: return option || command ? .deleteItem : .deleteBackward   // ⌫
-        default: break
-        }
-        if control {
-            switch keyCode {
-            case letters.n: return .down                          // ⌃N
-            case letters.p: return .up                            // ⌃P
-            default: return .passThrough
-            }
-        }
-        if command {
-            if let index = digitKeyCodes.firstIndex(of: keyCode) { return .quickPaste(index + 1) }
-            if keyCode == letters.p { return .togglePin }         // ⌘P
-            return .passThrough
-        }
-        if option, let index = digitKeyCodes.prefix(4).firstIndex(of: keyCode) { return .rewrite(index + 1) }
-        if !characters.isEmpty, !characters.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) {
-            return .type(characters)
-        }
-        return .ignore
+        PopupPanelHost.keyAction(keyCode: keyCode, flags: flags, characters: characters,
+                                 letters: letters, shiftPastesPlain: true)
     }
 
     let model = ClipboardPopupModel()
-    private var panel: KeyablePanel?
-    private var monitors: [Any] = []
     private(set) var isPresented = false
     /// Opened from Loki's own window: there's no app below to paste into.
     private var copyOnly = false
@@ -167,9 +111,16 @@ final class ClipboardPopupController {
     private var rewriteTask: Task<Void, Never>?
     private var letters = LetterKeys()
 
-    private lazy var keyTap = KeyConsumerTap { [weak self] keyCode, flags, characters, isRepeat in
-        self?.handle(keyCode: keyCode, flags: flags, characters: characters, isRepeat: isRepeat) ?? false
-    }
+    private lazy var host = PopupPanelHost(
+        size: Self.size,
+        handleKey: { [weak self] keyCode, flags, characters, isRepeat in
+            self?.handle(keyCode: keyCode, flags: flags, characters: characters, isRepeat: isRepeat) ?? false
+        },
+        onOutsideClick: { [weak self] in self?.hide() }
+    )
+
+    /// Nil while hidden: the panel and its views are released on hide.
+    var panel: NSPanel? { host.panel }
 
     private init() {}
 
@@ -180,65 +131,17 @@ final class ClipboardPopupController {
     func show() {
         guard ClipboardService.shared.isEnabled, !isPresented else { return }
         ClipboardService.shared.pollNow()             // your latest copy is listed
-        let panel = makePanelIfNeeded()
         targetPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        letters = LetterKeys(p: Int64(KeyboardLayout.keyCode(for: "p", ansi: 35)),
-                             n: Int64(KeyboardLayout.keyCode(for: "n", ansi: 45)))
+        letters = .current()
         model.query = ""
         model.openCount += 1
         copyOnly = NSApp.isActive
         model.copyOnly = copyOnly
-        let targetOrigin = origin()
-        let targetFrame = NSRect(origin: targetOrigin, size: Self.size)
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        if reduceMotion {
-            panel.alphaValue = 1
-            panel.setFrame(targetFrame, display: true)
-        } else {
-            panel.alphaValue = 0
-            panel.setFrame(NSRect(origin: CGPoint(x: targetOrigin.x, y: targetOrigin.y - 4), size: Self.size), display: true)
-        }
         isPresented = true
-
-        keyTap.start()
-        if keyTap.isActive && !IsSecureEventInputEnabled() && !copyOnly {
-            panel.orderFrontRegardless()              // never key: the app below keeps focus
-        } else {
-            // A tap would see no keys (they'd reach the app below): take key
-            // status without activating Loki, and read keys locally.
-            keyTap.stop()
-            panel.allowsKeyWindow = true
-            panel.makeKeyAndOrderFront(nil)
-            if let local = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
-                let flags = CGEventFlags(rawValue: UInt64(event.modifierFlags.rawValue))
-                let handled = self?.handle(keyCode: Int64(event.keyCode), flags: flags,
-                                           characters: event.characters ?? "", isRepeat: event.isARepeat) ?? false
-                return handled ? nil : event
-            }) { monitors.append(local) }
-        }
-        if !reduceMotion {
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = UI.Motion.keyboardEnter
-                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-                panel.animator().alphaValue = 1
-                panel.animator().setFrame(targetFrame, display: true)
-            }
-        }
-        if let localClick = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown], handler: { [weak self] event in
-            MainActor.assumeIsolated {
-                guard let self, let panel = self.panel else { return }
-                if event.window !== panel && !panel.frame.contains(NSEvent.mouseLocation) {
-                    self.hide()
-                }
-            }
-            return event
-        }) { monitors.append(localClick) }
-        if let globalClick = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown], handler: { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self, let frame = self.panel?.frame, !frame.contains(NSEvent.mouseLocation) else { return }
-                self.hide()
-            }
-        }) { monitors.append(globalClick) }
+        let content = FirstMouseHostingView(rootView: ClipboardPopupView(model: model) { [weak self] item in
+            self?.paste(item)
+        })
+        host.present(content: content, at: origin(), copyOnly: copyOnly)
         announce(model.results.isEmpty ? "Clipboard history, empty."
                  : "Clipboard history, \(model.results.count) items. Type to search, arrows to choose, Return to paste.")
     }
@@ -250,17 +153,7 @@ final class ClipboardPopupController {
         isPresented = false
         InfoTooltipPanel.shared.dismissAll()
         cancelRewrite()
-        if passingKeyThrough {
-            keyTap.stopWhenReleased(passingActiveKeyThrough: true)
-        } else {
-            byKey ? keyTap.stopWhenReleased() : keyTap.stop()
-        }
-        monitors.forEach(NSEvent.removeMonitor)
-        monitors.removeAll()
-        panel?.allowsKeyWindow = false
-        panel?.orderOut(nil)
-        panel?.contentView = nil
-        panel = nil
+        host.dismiss(byKey: byKey, passingKeyThrough: passingKeyThrough)
     }
 
     /// One key from the tap or the local monitor. Returns true when it's ours.
@@ -353,7 +246,7 @@ final class ClipboardPopupController {
         }
         // Let the panel go before ⌘V, so it lands in the app below.
         let targetPID = self.targetPID
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + PopupPanelHost.closeBeforePaste) {
             ClipboardService.shared.paste(item, plainText: plainText, into: targetPID)
         }
     }
@@ -399,7 +292,7 @@ final class ClipboardPopupController {
 
     // MARK: - Paste in a tone (the local model, same masking as Writing)
 
-    static let maxToneRewriteCharacters = 4_000
+    static let maxToneRewriteCharacters = PopupToneRewrite.maxCharacters
 
     private func startRewrite(tone: TonePreset, item: ClipboardItem) {
         guard item.kind == .text || item.kind == .richText else {
@@ -407,44 +300,9 @@ final class ClipboardPopupController {
             return
         }
         cancelRewrite()
-        var request = ClipboardPopupModel.Rewrite(itemID: item.id, tone: tone)
-        if item.text.count > Self.maxToneRewriteCharacters {
-            request.failed = true
-            request.isDone = true
-            request.failureText = ClipboardPopupView.rewriteTooLong
-            model.rewrite = request
-            announce(ClipboardPopupView.rewriteTooLong)
-            return
-        }
-        model.rewrite = request
-        announce("Rewriting, \(tone.displayTitle)")
-        rewriteTask = Task { [weak self] in
-            // Cancelling ends the stream without an error, so every step checks
-            // that this request is still the one shown.
-            @MainActor func isCurrent(_ self: ClipboardPopupController?) -> Bool {
-                !Task.isCancelled && self?.model.rewrite?.id == request.id
-            }
-            do {
-                let stream = MLXClient.shared.streamRephrase(text: item.text, tone: tone,
-                                                             language: LanguagePreferences.shared.writingCode)
-                for try await token in stream {
-                    guard isCurrent(self) else { return }
-                    self?.model.rewrite?.text += token
-                }
-                guard let self, isCurrent(self) else { return }
-                let text = SuggestionsViewModel.sanitizedGeneratedText(self.model.rewrite?.text ?? "")
-                self.model.rewrite?.text = text
-                self.model.rewrite?.failed = text.isEmpty
-                self.model.rewrite?.isDone = true
-                self.announce(text.isEmpty ? ClipboardPopupView.rewriteFailed
-                              : "Ready: \(text.prefix(300)). Return pastes it, Escape goes back.")
-            } catch {
-                guard let self, isCurrent(self) else { return }
-                self.model.rewrite?.failed = true
-                self.model.rewrite?.isDone = true
-                self.announce(ClipboardPopupView.rewriteFailed)
-            }
-        }
+        rewriteTask = PopupToneRewrite.run(itemID: item.id, text: item.text, tone: tone,
+                                           read: { [weak self] in self?.model.rewrite },
+                                           write: { [weak self] in self?.model.rewrite = $0 })
     }
 
     private func cancelRewrite() {
@@ -466,7 +324,7 @@ final class ClipboardPopupController {
             return
         }
         let targetPID = self.targetPID
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + PopupPanelHost.closeBeforePaste) {
             AccessibilityService.shared.pasteViaClipboard(text: text, targetPID: targetPID)
         }
     }
@@ -487,10 +345,7 @@ final class ClipboardPopupController {
     // MARK: - VoiceOver (the panel isn't focused, so it speaks up itself)
 
     private func announce(_ text: String) {
-        guard NSWorkspace.shared.isVoiceOverEnabled else { return }
-        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
-                             userInfo: [.announcement: text,
-                                        .priority: NSAccessibilityPriorityLevel.high.rawValue])
+        PopupPanelHost.announce(text)
     }
 
     private func announceSelection() {
@@ -504,25 +359,7 @@ final class ClipboardPopupController {
     }
 
     func syncAppearance(_ appearance: NSAppearance?) {
-        panel?.appearance = appearance
-    }
-
-    private func makePanelIfNeeded() -> KeyablePanel {
-        if let panel { return panel }
-        let panel = KeyablePanel(contentRect: NSRect(origin: .zero, size: Self.size),
-                                 styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: false)
-        panel.level = .popUpMenu
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.hidesOnDeactivate = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
-        panel.appearance = MainWindowModel.shared.appearance.nsAppearance
-        panel.contentView = FirstMouseHostingView(rootView: ClipboardPopupView(model: model) { [weak self] item in
-            self?.paste(item)
-        })
-        self.panel = panel
-        return panel
+        host.syncAppearance(appearance)
     }
 
     /// The shortcut as the key tap sees it (Carbon modifiers → CG flags).

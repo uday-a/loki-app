@@ -51,7 +51,7 @@ struct AppFilterCategoryCard: View {
                         }
                         Spacer()
                     }
-                    .padding(.trailing, 12)
+                    .padding(.trailing, UI.spaceMD)
                     .padding(.vertical, 10)
                     .contentShape(Rectangle())
                 }
@@ -70,7 +70,7 @@ struct AppFilterCategoryCard: View {
                     tooltip: "Enable or disable Writing for apps in \(category.title)"
                 )
             }
-            .interactiveRowHover(horizontalInset: 8, verticalInset: 2, cornerRadius: 8)
+            .interactiveRowHover(horizontalInset: 8, verticalInset: 2, cornerRadius: UI.controlRadius)
 
             if !isCollapsed {
                 PanelDivider()
@@ -83,7 +83,7 @@ struct AppFilterCategoryCard: View {
             }
         }
         .padding(.horizontal, UI.cardPadding)
-        .padding(.vertical, 4)
+        .padding(.vertical, UI.spaceXS)
         .cardSurface()
     }
 }
@@ -129,7 +129,7 @@ struct AppFilterRowView: View {
                         Rectangle()
                             .fill(enabled ? UI.lokiGreen.opacity(0.35) : UI.controlBorder.opacity(0.85))
                             .frame(maxWidth: .infinity, minHeight: 1, maxHeight: 1)
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, UI.spaceSM)
                             .transition(.opacity)
                         Text(enabled ? "Enabled" : "Disabled")
                             .font(UI.captionFont.monospacedDigit())
@@ -154,8 +154,8 @@ struct AppFilterRowView: View {
                 tooltip: "Enable or disable Writing for \(app.name)"
             )
         }
-        .padding(.vertical, 8)
-        .interactiveRowHover(horizontalInset: 8, verticalInset: 0, cornerRadius: 8)
+        .padding(.vertical, UI.spaceSM)
+        .interactiveRowHover(horizontalInset: 8, verticalInset: 0, cornerRadius: UI.controlRadius)
         .onHover { hovering in
             withAnimation(reduceMotion ? nil : UI.Motion.quick) {
                 isHovered = hovering

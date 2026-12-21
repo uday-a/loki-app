@@ -3,6 +3,20 @@ import Foundation
 import SwiftUI
 
 final class KeyablePanel: NSPanel {
+    /// A floating panel above other apps' windows on every Space: clear,
+    /// shadowed, and never activating Loki.
+    static func floating(size: CGSize) -> KeyablePanel {
+        let panel = KeyablePanel(contentRect: NSRect(origin: .zero, size: size),
+                                 styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: false)
+        panel.level = .popUpMenu
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.hidesOnDeactivate = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        return panel
+    }
+
     /// macOS keeps every window of a hidden app off screen, so with Loki hidden
     /// (launched hidden, or ⌘H) the listening pill and the popups opened unseen.
     /// Unhide first, without activating: focus stays where it is.
@@ -154,23 +168,24 @@ public final class FloatingPanelController: NSObject {
         }
     }
 
+    /// By the caret when it has a usable rect; otherwise upper-centre of the
+    /// screen under the pointer. Nil when the caret's screen can't be found.
+    private static func origin(caret: CaretInfo?, panelSize: CGSize, fallbackScreen: NSScreen) -> CGPoint? {
+        guard let caret, hasValidCaretOrigin(caret.screenRect) else {
+            let frame = fallbackScreen.visibleFrame
+            return CGPoint(x: frame.minX + (frame.width - panelSize.width) / 2,
+                           y: frame.minY + (frame.height - panelSize.height) * 0.65)
+        }
+        guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(caret.screenRect) }) ?? NSScreen.main ?? NSScreen.screens.first else { return nil }
+        return panelOrigin(caretRect: caret.screenRect, panelSize: panelSize, visibleFrame: screen.visibleFrame)
+    }
+
     @discardableResult
     private func makePanelIfNeeded() -> KeyablePanel {
         if let panel { return panel }
-        let panel = KeyablePanel(
-            contentRect: NSRect(x: 0, y: 0, width: 492, height: 236),
-            styleMask: [.nonactivatingPanel, .borderless],
-            backing: .buffered,
-            defer: false
-        )
-        panel.level = .popUpMenu
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.hidesOnDeactivate = false
+        let panel = KeyablePanel.floating(size: CGSize(width: 492, height: 236))
         panel.becomesKeyOnTextFieldClick = true     // the Original field is always editable
         panel.isMovableByWindowBackground = true
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         panel.appearance = MainWindowModel.shared.appearance.nsAppearance
 
         let hostingView = FirstMouseHostingView(rootView: SuggestionsView(viewModel: viewModel))
@@ -383,17 +398,7 @@ public final class FloatingPanelController: NSObject {
             let fittedHeight = max(224, measuredHeight)
             let panelSize = CGSize(width: 492, height: fittedHeight)
 
-            let panelOrigin: CGPoint
-            if Self.hasValidCaretOrigin(caret.screenRect) {
-                guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(caret.screenRect) }) ?? NSScreen.main ?? NSScreen.screens.first else { return }  // no screen (display reconfiguring): skip, don't crash
-                panelOrigin = Self.panelOrigin(caretRect: caret.screenRect, panelSize: panelSize, visibleFrame: screen.visibleFrame)
-            } else {
-                let screenFrame = fallbackScreen.visibleFrame
-                panelOrigin = CGPoint(
-                    x: screenFrame.minX + (screenFrame.width - panelSize.width) / 2,
-                    y: screenFrame.minY + (screenFrame.height - panelSize.height) * 0.65
-                )
-            }
+            guard let panelOrigin = Self.origin(caret: caret, panelSize: panelSize, fallbackScreen: fallbackScreen) else { return }
             panel.setFrame(NSRect(x: panelOrigin.x, y: panelOrigin.y, width: panelSize.width, height: panelSize.height), display: true)
             panel.allowsKeyWindow = false
             panel.orderFrontRegardless()
@@ -410,17 +415,7 @@ public final class FloatingPanelController: NSObject {
             let fittedHeight = max(276, measuredHeight)
             let panelSize = CGSize(width: 492, height: fittedHeight)
 
-            let panelOrigin: CGPoint
-            if let caret = caret, Self.hasValidCaretOrigin(caret.screenRect) {
-                guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(caret.screenRect) }) ?? NSScreen.main ?? NSScreen.screens.first else { return }  // no screen (display reconfiguring): skip, don't crash
-                panelOrigin = Self.panelOrigin(caretRect: caret.screenRect, panelSize: panelSize, visibleFrame: screen.visibleFrame)
-            } else {
-                let screenFrame = fallbackScreen.visibleFrame
-                panelOrigin = CGPoint(
-                    x: screenFrame.minX + (screenFrame.width - panelSize.width) / 2,
-                    y: screenFrame.minY + (screenFrame.height - panelSize.height) * 0.65
-                )
-            }
+            guard let panelOrigin = Self.origin(caret: caret, panelSize: panelSize, fallbackScreen: fallbackScreen) else { return }
 
             panel.setFrame(NSRect(x: panelOrigin.x, y: panelOrigin.y, width: panelSize.width, height: panelSize.height), display: true)
             panel.allowsKeyWindow = true

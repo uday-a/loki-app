@@ -42,6 +42,11 @@ public final class SelectionAffordanceController {
     }
 
     private var timer: Timer?
+    private var activityMonitor: Any?
+    private var lastActivity = Date.distantPast
+    private var mouseDragged = false
+    /// Polling stops this long after the last key press or selection.
+    static let pollIdleLimit: TimeInterval = 8
     internal var iconPanel: NSPanel?
     internal var hoverPanel: NSPanel?
     private let inlineWords = InlineWordSuggestions()
@@ -193,22 +198,57 @@ public final class SelectionAffordanceController {
         }
     }
 
-    /// Polls the focused field and watches the mouse — only while the icon is
-    /// shown. Hidden, the icon costs nothing: no timer, no mouse monitors.
+    /// Waits for typing or a text selection in another app before reading its
+    /// focused field, then polls until `pollIdleLimit` passes with no more of
+    /// either. Hidden, the icon costs nothing: no timer, no monitors.
     public func start() {
-        guard timer == nil, !isIconHidden, WritingModule.isEnabled else { return }
+        guard activityMonitor == nil, !isIconHidden, WritingModule.isEnabled else { return }
+        activityMonitor = NSEvent.addGlobalMonitorForEvents(
+            matching: [.keyDown, .leftMouseDragged, .leftMouseUp]
+        ) { [weak self] event in
+            MainActor.assumeIsolated { self?.userActivity(event) }
+        }
+    }
+
+    public func stop() {
+        if let activityMonitor { NSEvent.removeMonitor(activityMonitor) }
+        activityMonitor = nil
+        stopPolling()
+        stopMouseMonitoring()
+        hideAll()
+    }
+
+    /// No field is read until this says so: a key press, or a mouse drag or
+    /// double click that may have selected text. A plain click reads nothing;
+    /// while polling is off it only hides an icon that may now be stale.
+    private func userActivity(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDragged:
+            mouseDragged = true
+            return
+        case .leftMouseUp:
+            let selected = mouseDragged || event.clickCount >= 2
+            mouseDragged = false
+            guard selected else {
+                if timer == nil, iconVisible, !hoverVisible { hideAll(reason: "clickWhileIdle") }
+                return
+            }
+        default:
+            break
+        }
+        lastActivity = Date()
+        guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.tick()
             }
         }
+        tick()
     }
 
-    public func stop() {
+    private func stopPolling() {
         timer?.invalidate()
         timer = nil
-        stopMouseMonitoring()
-        hideAll()
     }
 
     // MARK: - Mouse-move hover detection
@@ -388,6 +428,11 @@ public final class SelectionAffordanceController {
 
     internal func tick() {
         if isIconHidden || isDraggingIcon || keyboardOpenedHover || inlineWords.isApplying { return }
+        // Idle: stop reading the field. A shown icon stays where it is.
+        if Date().timeIntervalSince(lastActivity) > Self.pollIdleLimit, !hoverVisible {
+            stopPolling()
+            return
+        }
 
         if FloatingPanelController.shared.isPresented {
             resetTracking()
@@ -809,19 +854,8 @@ public final class SelectionAffordanceController {
     private func makeHoverPanelIfNeeded() -> NSPanel {
         if let hoverPanel { return hoverPanel }
 
-        let panel = KeyablePanel(
-            contentRect: NSRect(x: 0, y: 0, width: 360, height: 320),
-            styleMask: [.nonactivatingPanel, .borderless],
-            backing: .buffered,
-            defer: false
-        )
-        panel.level = .popUpMenu
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.hidesOnDeactivate = false
+        let panel = KeyablePanel.floating(size: CGSize(width: 360, height: 320))
         panel.acceptsMouseMovedEvents = true
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         panel.contentView = FirstMouseHostingView(rootView: HoverSuggestionsView(
             model: hoverModel,
             onApplyTone: { [weak self] tone, text in self?.applyToneSuggestion(tone: tone, suggestion: text) },

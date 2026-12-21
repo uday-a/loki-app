@@ -248,7 +248,7 @@ public struct HomeView: View {
                     .font(UI.captionFont.monospacedDigit())
                     .foregroundStyle(UI.textTertiary)
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, UI.spaceXS)
 
             AdaptiveCardGrid(minimumColumnWidth: 290, maximumColumns: 3, spacing: UI.rowSpacing) {
                 writingModuleCard
@@ -270,7 +270,7 @@ public struct HomeView: View {
                     .foregroundStyle(UI.textPrimary)
                 Spacer()
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, UI.spaceXS)
 
             AdaptiveCardGrid(minimumColumnWidth: 290, maximumColumns: 3, spacing: UI.rowSpacing) {
                 cleanerModuleCard
@@ -523,7 +523,7 @@ public struct HomeView: View {
                 .foregroundStyle(UI.textSecondary)
                 .actionTooltip("Open Writing history")
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, UI.spaceXS)
 
             VStack(alignment: .leading, spacing: 10) {
                 if recent.isEmpty {
@@ -754,7 +754,7 @@ private struct DashboardModuleCard<Object: View, Accessory: View>: View {
                 }
             }
             .padding(.horizontal, UI.compactCardHorizontalInset)
-            .padding(.vertical, 8)
+            .padding(.vertical, UI.spaceSM)
             .background(UI.surfaceInset.opacity(0.68))
         }
         .frame(maxHeight: .infinity, alignment: .top)

@@ -80,8 +80,8 @@ public final class HistoryStore {
                         .appendingPathComponent(legacyDir, isDirectory: true)
                         .appendingPathComponent("history.json")
                     if fm.fileExists(atPath: legacyFile.path) {
-                        try? fm.createDirectory(at: directory, withIntermediateDirectories: true)
-                        try? fm.moveItem(at: legacyFile, to: self.fileURL)
+                        PrivateFile.makeDirectory(directory)
+                        do { try fm.moveItem(at: legacyFile, to: self.fileURL) } catch { PrivateFile.failed("bring over old", legacyFile, error) }
                         break
                     }
                 }

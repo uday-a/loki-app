@@ -279,10 +279,10 @@ public final class WindowDragSnapMonitor {
 
 private struct SnapFootprintPreviewView: View {
     var body: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: UI.cardRadius, style: .continuous)
             .fill(UI.windowsAccent.opacity(0.14))
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: UI.cardRadius, style: .continuous)
                     .strokeBorder(UI.windowsAccent.opacity(0.72), lineWidth: 2)
             )
             .padding(2)

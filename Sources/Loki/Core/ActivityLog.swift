@@ -60,18 +60,14 @@ enum ActivityLog {
         line.append(0x0A)
         let fm = FileManager.default
         if !fm.fileExists(atPath: url.path) {
-            try? fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
-                                    attributes: [.posixPermissions: 0o700])
+            PrivateFile.makeDirectory(url.deletingLastPathComponent())
             fm.createFile(atPath: url.path, contents: nil, attributes: [.posixPermissions: 0o600])
-            var file = url
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            try? file.setResourceValues(values)
+            PrivateFile.protect(url)
         }
         guard let handle = try? FileHandle(forWritingTo: url) else { return }
         defer { try? handle.close() }
         guard let end = try? handle.seekToEnd() else { return }
-        try? handle.write(contentsOf: line)
+        do { try handle.write(contentsOf: line) } catch { PrivateFile.failed("append to", url, error) }
         if end > UInt64(maxBytes) { trim(url) }
     }
 
@@ -81,11 +77,6 @@ enum ActivityLog {
         let lines = data.split(separator: 0x0A)
         var kept = Data(lines.suffix(lines.count / 2).joined(separator: [0x0A]))
         kept.append(0x0A)
-        try? kept.write(to: url, options: [.atomic])
-        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-        var file = url
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? file.setResourceValues(values)
+        PrivateFile.write(kept, to: url)
     }
 }

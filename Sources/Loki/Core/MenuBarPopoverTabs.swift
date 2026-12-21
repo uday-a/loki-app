@@ -270,7 +270,7 @@ struct PopoverThermalsTab: View {
 
             HStack(alignment: .firstTextBaseline) {
                 Text("Temperatures by part")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(UI.titleFont)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if !sensors.isEmpty {
@@ -279,12 +279,12 @@ struct PopoverThermalsTab: View {
                         .foregroundStyle(Pop.dim)
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, UI.spaceXS)
 
             ScrollView {
                 if !sensors.isEmpty {
                     ThermalSensorList(readings: sensors)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, UI.spaceXS)
                 } else {
                     HStack(spacing: 6) {
                         if thermal == nil { ProgressView().controlSize(.small) }
@@ -292,7 +292,7 @@ struct PopoverThermalsTab: View {
                     }
                     .font(.callout).foregroundStyle(Pop.dim)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, UI.spaceXS)
                 }
             }
         }
@@ -324,7 +324,7 @@ struct PopoverThermalsTab: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(tint)
                         .accessibilityLabel("Thermal state \(level.title)")
-                        .padding(.leading, 4)
+                        .padding(.leading, UI.spaceXS)
                 }
             }
             if thermal?.socTemperatureCelsius == nil, let level = thermal?.level {
@@ -378,7 +378,7 @@ struct PopoverThermalsTab: View {
                 .fontWeight(.semibold).monospacedDigit()
                 .frame(minWidth: 79, alignment: .trailing)
         }
-        .font(.system(size: 13))
+        .font(UI.bodyFont)
         .frame(minHeight: 20)
         .accessibilityElement(children: .combine)
     }
@@ -433,7 +433,7 @@ struct PopoverPortsTab: View {
                     Spacer()
                     OrphanCleanupButton()
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, UI.spaceSM)
                 if orphans.isEmpty {
                     if stats.hasScannedOrphans {
                         monitorEmpty(stats.orphanedProcesses.isEmpty ? "No orphaned processes" : "No matching processes")
@@ -447,7 +447,7 @@ struct PopoverPortsTab: View {
                                 MonitorProcessRow(process: process)
                                 Divider()
                             }
-                        }.padding(.horizontal, 8)
+                        }.padding(.horizontal, UI.spaceSM)
                     }
                 }
             } else {
@@ -458,7 +458,7 @@ struct PopoverPortsTab: View {
                         Text("Listening on").frame(width: 102, alignment: .leading)
                         Color.clear.frame(width: 78, height: 1)
                     }
-                    .font(.system(size: 11, weight: .medium))
+                    .font(UI.captionFont)
                     .foregroundStyle(Pop.dim)
                     .padding(.horizontal, 10).frame(height: 27)
                     .background(Pop.tile)
@@ -492,9 +492,9 @@ struct PopoverPortsTab: View {
                 Text(title).fontWeight(selected ? .semibold : .regular)
                 Text(count.formatted()).monospacedDigit().foregroundStyle(Pop.dim)
             }
-            .font(.system(size: 12))
+            .font(UI.secondaryFont)
             .padding(.horizontal, 9).frame(height: 28)
-            .background(RoundedRectangle(cornerRadius: 6).fill(selected ? UI.navSelectedFill : .clear))
+            .background(RoundedRectangle(cornerRadius: UI.keycapRadius).fill(selected ? UI.navSelectedFill : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(PopPressStyle())
@@ -518,7 +518,7 @@ struct PopoverPortsTab: View {
             }
             .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
-                Text(info.bindAddress).font(.system(size: 11, design: .monospaced))
+                Text(info.bindAddress).font(UI.monoFont)
                     .lineLimit(1).truncationMode(.middle)
                 if info.isExposedToLAN {
                     Text("LAN").font(.system(size: 10, weight: .medium)).foregroundStyle(Pop.awake)
@@ -649,7 +649,7 @@ struct PopoverDevTab: View {
         }
         return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 2) {
-                Text(agent.agentName).font(.system(size: 13, weight: .semibold)).foregroundStyle(Pop.ink).lineLimit(1)
+                Text(agent.agentName).font(UI.cardTitleFont).foregroundStyle(Pop.ink).lineLimit(1)
                 Spacer(minLength: 2)
                 if let folder = agent.projectDirectory, folder.path != "/" {
                     ActionIconButton(id: "menu-agent-folder-\(agent.pid)", symbol: "folder", label: "Reveal \(folder.path) in Finder") {
@@ -704,8 +704,8 @@ private struct MonitorFilterBar: View {
                     ActionIconButton(id: "menu-clear-\(refreshHelp)", symbol: "xmark.circle.fill", label: "Clear filter") { query = "" }
                 }
             }
-            .font(.system(size: 12))
-            .padding(.horizontal, 8).frame(height: 29)
+            .font(UI.secondaryFont)
+            .padding(.horizontal, UI.spaceSM).frame(height: 29)
             .background(RoundedRectangle(cornerRadius: 7).fill(Pop.tile))
             ActionIconButton(id: "menu-refresh-\(refreshHelp)", symbol: "arrow.clockwise", label: refreshHelp,
                              isLoading: stats.isRefreshingExtended) { stats.refreshExtendedTelemetryNow() }
@@ -716,14 +716,14 @@ private struct MonitorFilterBar: View {
 @MainActor private func monitorHeading(_ title: String, count: Int) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 5) {
         Text(title).font(.system(size: 14, weight: .semibold))
-        Text(count.formatted()).font(.system(size: 12).monospacedDigit()).foregroundStyle(Pop.dim)
+        Text(count.formatted()).font(UI.secondaryFont.monospacedDigit()).foregroundStyle(Pop.dim)
     }
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isHeader)
 }
 
 @MainActor private func monitorEmpty(_ message: String) -> some View {
-    Text(message).font(.system(size: 12)).foregroundStyle(Pop.dim)
+    Text(message).font(UI.secondaryFont).foregroundStyle(Pop.dim)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
 }
 
@@ -751,7 +751,7 @@ private struct OrphanCleanupButton: View {
                 }
             }
             .fixedSize()
-            .font(.system(size: 11, weight: .medium))
+            .font(UI.captionFont)
             .buttonStyle(PopPressStyle())
         }
     }
@@ -779,7 +779,7 @@ private struct MonitorProcessRow: View {
             .lineLimit(1)
             Spacer(minLength: 4)
             Text(SystemStatsFormatting.formatBytes(process.physFootprintBytes))
-                .font(.system(size: 11, weight: .medium).monospacedDigit()).fixedSize()
+                .font(UI.captionFont.monospacedDigit()).fixedSize()
             ActionIconButton(id: "menu-process-stop-\(process.pid)", symbol: "stop.circle",
                              label: "Stop \(process.name) (PID \(String(process.pid)))", isDestructive: true) {
                 SystemStatsService.shared.terminateOrphanProcess(process, force: false)

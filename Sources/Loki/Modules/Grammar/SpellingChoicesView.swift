@@ -42,7 +42,7 @@ struct SpellingChoicesView: View {
                                 } label: {
                                     Text(verbatim: replacement)
                                         .fixedSize(horizontal: false, vertical: true)
-                                        .padding(.horizontal, 8).padding(.vertical, 4)
+                                        .padding(.horizontal, UI.spaceSM).padding(.vertical, UI.spaceXS)
                                         .insetWell(cornerRadius: UI.keycapRadius)
                                 }
                                 .buttonStyle(.plain)
@@ -52,9 +52,9 @@ struct SpellingChoicesView: View {
                         }
                     }
                 }
-                .font(.system(size: 12))
+                .font(UI.secondaryFont)
                 .foregroundStyle(UI.textPrimary)
-                .padding(8)
+                .padding(UI.spaceSM)
                 .objectSlip(isUp: true)
             }
         }

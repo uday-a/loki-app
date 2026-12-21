@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Floating Prompts popup in the v2 object style: frosted glass panel, sunk
+/// Floating Prompts popup in the object style: frosted glass panel, sunk
 /// search well, and one tactile slip per saved prompt.
 struct PromptsPopupView: View {
     @Bindable var model: PromptsPopupModel
@@ -69,8 +69,8 @@ struct PromptsPopupView: View {
                         .foregroundStyle(UI.textSecondary)
                         .lineLimit(selected ? 4 : 1)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    if selected, let rewrite = model.rewrite, rewrite.promptID == item.id {
-                        rewriteView(rewrite)
+                    if selected, let rewrite = model.rewrite, rewrite.itemID == item.id {
+                        PopupRewriteSlip(rewrite: rewrite, accent: UI.promptsAccent)
                     }
                     if selected, model.confirmingDeleteID == item.id {
                         PopupDeleteConfirm(question: "Delete this snippet?",
@@ -94,31 +94,6 @@ struct PromptsPopupView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func rewriteView(_ rewrite: PromptsPopupModel.Rewrite) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(rewrite.tone.displayTitle)
-                .font(UI.captionFont)
-                .foregroundStyle(UI.promptsAccent)
-            Group {
-                if rewrite.failed {
-                    Text(rewrite.failureText ?? Self.rewriteFailed)
-                        .foregroundColor(UI.stateError)
-                } else if rewrite.text.isEmpty {
-                    Text("Rewriting…").foregroundColor(UI.textTertiary)
-                } else {
-                    Text(rewrite.text).foregroundColor(UI.textPrimary)
-                        + Text(rewrite.isDone ? "" : " ▍").foregroundColor(UI.promptsAccent)
-                }
-            }
-            .font(UI.bodyFont)
-            .lineLimit(5)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(8)
-        .objectSlip(isUp: rewrite.isDone && !rewrite.failed)
-    }
-
     private var emptyState: some View {
         PopupEmptyState(title: model.query.isEmpty ? "No saved snippets yet" : "No matching snippets",
                         hint: model.query.isEmpty ? "Add snippets in Loki · Snippets" : "Try a different word")
@@ -134,7 +109,7 @@ struct PromptsPopupView: View {
     }
 
 
-    static let rewriteFailed = "Couldn't rewrite. Start the engine in Models."
+    static let rewriteFailed = PopupToneRewrite.failedMessage
 
     nonisolated static func spoken(_ item: SavedPrompt) -> String {
         var parts: [String] = []

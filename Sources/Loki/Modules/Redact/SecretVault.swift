@@ -157,11 +157,7 @@ final class SecretVault: @unchecked Sendable {
     }
 
     private func createDirectory() {
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        var url = directory
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? url.setResourceValues(values)
+        PrivateFile.makeDirectory(directory)
     }
 
     private func stored(value: String, file: String) -> Stored {

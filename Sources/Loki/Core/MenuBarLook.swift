@@ -260,7 +260,7 @@ struct MenuBarLookPreview: View {
                 .font(.system(size: 9.5, weight: .medium).monospacedDigit())
             } else if let title = readout.title {
                 figure(title)
-                    .font(.system(size: 11, weight: .medium).monospacedDigit())
+                    .font(UI.captionFont.monospacedDigit())
             }
         }
         .foregroundStyle(.primary)

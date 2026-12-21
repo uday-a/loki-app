@@ -23,13 +23,13 @@ public struct MenuBarCommandCenterView: View {
                 Button { onOpenDashboard(.home) } label: {
                     Image(nsImage: NSApp.applicationIconImage)
                         .resizable().frame(width: 25, height: 25)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous))
                         .frame(width: 36, height: 36)
                 }
                 .buttonStyle(PopPressStyle())
                 .actionTooltip("Open Loki", placement: .trailing)
                 .accessibilityLabel("Open Loki")
-                .padding(.top, 8)
+                .padding(.top, UI.spaceSM)
                 PopoverTabRail(
                     selection: $stats.selectedPopoverTab,
                     portsCount: stats.listeningPorts.count,
@@ -41,7 +41,7 @@ public struct MenuBarCommandCenterView: View {
                     windowModel.appearance = (windowModel.appearance == .light) ? .dark : .light
                 }
                 PopIconButton(symbol: "slider.horizontal.3", help: "Settings") { onOpenDashboard(.settings) }
-                    .padding(.bottom, 8)
+                    .padding(.bottom, UI.spaceSM)
             }
             .background(UI.sidebarBackground)
             Rectangle().fill(Pop.line).frame(width: 1)
@@ -51,7 +51,7 @@ public struct MenuBarCommandCenterView: View {
                     .frame(height: 350, alignment: .top)
                 footer
             }
-            .padding(12)
+            .padding(UI.spaceMD)
             .frame(width: 600)
         }
         .fixedSize()
@@ -146,7 +146,7 @@ public struct MenuBarCommandCenterView: View {
                 let seconds = Double(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000
                 let uptime = SystemStatsFormatting.formatUptime(seconds)
                 Label("Up \(uptime)", systemImage: "clock")
-                    .font(.system(size: 12))
+                    .font(UI.secondaryFont)
                     .monospacedDigit()
                     .foregroundStyle(Pop.dim)
                     .accessibilityLabel("Mac uptime since last restart")
@@ -154,9 +154,9 @@ public struct MenuBarCommandCenterView: View {
             }
         }
         .frame(height: 28)
-        .padding(.horizontal, 8)
-        .padding(.top, 4)
-        .padding(.bottom, 12)
+        .padding(.horizontal, UI.spaceSM)
+        .padding(.top, UI.spaceXS)
+        .padding(.bottom, UI.spaceMD)
     }
 
     private func detailLink(_ title: String, action: @escaping () -> Void) -> some View {
@@ -177,7 +177,7 @@ public struct MenuBarCommandCenterView: View {
                         .accessibilityHidden(true)
                 }
                 Text(engineLine)
-                    .font(.system(size: 12))
+                    .font(UI.secondaryFont)
                     .foregroundStyle(engine.isProblem ? Pop.attn : Pop.dim)
                     .lineLimit(1)
                 if engine.isWaking { ProgressView().controlSize(.mini) }
@@ -211,7 +211,7 @@ public struct MenuBarCommandCenterView: View {
         let needed = required - granted
         return VStack(spacing: 0) {
             Rectangle().fill(Pop.line).frame(height: 1)
-                .padding(.top, 12)
+                .padding(.top, UI.spaceMD)
             HStack(spacing: 4) {
                 engineStatus
                 PopTextButton(title: "Open Loki", symbol: "arrow.up.right", weight: .medium,
@@ -230,13 +230,13 @@ public struct MenuBarCommandCenterView: View {
                 Rectangle().fill(Pop.line).frame(width: 1, height: 16).padding(.horizontal, 6)
                 PopIconButton(symbol: "power", help: "Quit Loki", hoverColor: Pop.attn) { onQuit() }
             }
-            .padding(.horizontal, 4)
-            .padding(.top, 8)
+            .padding(.horizontal, UI.spaceXS)
+            .padding(.top, UI.spaceSM)
         }
     }
 }
 
-// MARK: - v3 palette and surfaces
+// MARK: - Palette and surfaces
 
 /// Shared window colors with distinct signals for power, temperature, and activity.
 enum Pop {
@@ -259,7 +259,7 @@ enum Pop {
     static let paneRadius: CGFloat = 14
 }
 
-/// Press sinks to 98% (v3 audit: feedback on press, no overshoot).
+/// Press sinks to 98% (feedback on press, no overshoot).
 struct PopPressStyle: ButtonStyle {
     var showsFocusCue = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -338,7 +338,7 @@ private struct PopTextButton: View {
             .foregroundStyle(color)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(hovering ? Pop.chip : .clear))
+            .background(RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous).fill(hovering ? Pop.chip : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(PopPressStyle())
@@ -362,7 +362,7 @@ private struct PopIconButton: View {
                 .font(.system(size: 14))
                 .foregroundStyle(hovering ? (hoverColor ?? Pop.ink) : Pop.dim)
                 .frame(width: 32, height: 32)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(hovering ? Pop.chip : .clear))
+                .background(RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous).fill(hovering ? Pop.chip : .clear))
                 .contentShape(Rectangle())
         }
         .buttonStyle(PopPressStyle())
@@ -458,7 +458,7 @@ struct KeepAwakeStatusTile: View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             figureValue(value)
             Text(unit)
-                .font(.system(size: 13))
+                .font(UI.bodyFont)
                 .foregroundStyle(Pop.dim)
                 .fixedSize(horizontal: true, vertical: false)
         }
@@ -472,7 +472,7 @@ struct KeepAwakeStatusTile: View {
     }
 
     private func caption(_ text: String) -> some View {
-        Text(text).font(.system(size: 13)).foregroundStyle(Pop.dim)
+        Text(text).font(UI.bodyFont).foregroundStyle(Pop.dim)
     }
 
     /// "41 min", "6h 45m": whole minutes, rounded up so a session never reads 0 while it runs.
@@ -511,7 +511,7 @@ struct AgentNeedsYouBadge: View {
     }
 }
 
-/// The v3 cup: grey body, amber coffee at `level`, steam while it's on.
+/// The cup: grey body, amber coffee at `level`, steam while it's on.
 private struct PopCup: View {
     let level: Double
     let isOn: Bool
@@ -542,7 +542,7 @@ private struct PopCup: View {
     }
 }
 
-/// v3 cup outline: M12 28 h38 v14 a14 14 0 0 1 -14 14 h-10 a14 14 0 0 1 -14 -14z (64 pt box).
+/// Cup outline: M12 28 h38 v14 a14 14 0 0 1 -14 14 h-10 a14 14 0 0 1 -14 -14z (64 pt box).
 private struct PopCupBody: Shape {
     let k: CGFloat
     func path(in _: CGRect) -> Path {
@@ -676,16 +676,16 @@ private struct ModuleTile: View {
                     if let key {
                         Spacer(minLength: 0)
                         Text(key)
-                            .font(.system(size: 11, weight: .medium).monospaced())
+                            .font(UI.captionFont.monospaced())
                             .foregroundStyle(Pop.dim)
                             .lineLimit(1)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, UI.spaceXS)
                             .background(RoundedRectangle(cornerRadius: 3).fill(Pop.chip))
                     }
                 }
                 .frame(height: 20)
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(UI.cardTitleFont)
                     .foregroundStyle(isOn ? Pop.ink : Pop.dim)
                 Text(detail)
                     .font(.system(size: 11).monospacedDigit())
@@ -694,7 +694,7 @@ private struct ModuleTile: View {
                     .truncationMode(isLive ? .head : .tail)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, UI.spaceSM)
         }
     }
 }
@@ -733,9 +733,9 @@ private struct ToolRow: View {
                     .frame(width: 20, height: 20)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(MainSection.cleaner.title).font(.system(size: 13, weight: .medium))
+                    Text(MainSection.cleaner.title).font(UI.bodyMediumFont)
                     (Text("\(installedApps) apps · ") + Text("\(cleaner.orphanedAppsCount)").fontWeight(.semibold).foregroundStyle(Pop.ink) + Text(" leftovers"))
-                        .font(.system(size: 12).monospacedDigit())
+                        .font(UI.secondaryFont.monospacedDigit())
                         .foregroundStyle(Pop.dim)
                         .lineLimit(1)
                         .minimumScaleFactor(0.9)
@@ -770,9 +770,9 @@ private struct ToolRow: View {
                 }
                 .frame(width: 24, height: 24)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(MainSection.disk.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                    Text(MainSection.disk.title).font(UI.bodyMediumFont).lineLimit(1)
                     Text(detail)
-                        .font(.system(size: 12).monospacedDigit()).foregroundStyle(Pop.dim).lineLimit(1)
+                        .font(UI.secondaryFont.monospacedDigit()).foregroundStyle(Pop.dim).lineLimit(1)
                         .minimumScaleFactor(0.9)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -901,7 +901,7 @@ struct SystemStatsTile: View {
     private func reading(_ label: String, value: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).foregroundStyle(Pop.dim)
-            Text(value).font(.system(size: 13, weight: .medium).monospacedDigit()).foregroundStyle(tint)
+            Text(value).font(UI.bodyMediumFont.monospacedDigit()).foregroundStyle(tint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

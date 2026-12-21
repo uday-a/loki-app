@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Object tiles for the menu bar popover (design system §0, v2). Each module
+/// Object tiles for the menu bar popover (design system §0). Each module
 /// is drawn as a thing whose form is its state: a key that sits up while its
 /// gesture is live, a cup that drains with the keep-awake countdown, a dot
 /// per day. The text under each object still says the state, so the objects
@@ -290,10 +290,10 @@ struct UtilityDockPill<Glyph: View>: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
                             .fill(UI.surfaceRaised)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
                                     .strokeBorder(UI.controlBorder, lineWidth: 1)
                             )
                             .frame(width: 24, height: 24)
@@ -318,7 +318,7 @@ struct UtilityDockPill<Glyph: View>: View {
                 }
             }
             .padding(.horizontal, 9)
-            .padding(.vertical, 8)
+            .padding(.vertical, UI.spaceSM)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(alignment: .topLeading) {
                 RadialGradient(
@@ -394,10 +394,10 @@ struct ActivityTile: View {
                 .font(.system(size: 17)).foregroundStyle(Pop.dim)
                 .frame(width: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Writing history").font(.system(size: 13, weight: .medium))
+                Text("Writing history").font(UI.bodyMediumFont)
                 // One line like the tiles beside it; the dot grid beside it shows the weeks.
                 Text("\(counts.last ?? 0) today")
-                    .font(.system(size: 12).monospacedDigit())
+                    .font(UI.secondaryFont.monospacedDigit())
                     .foregroundStyle(Pop.dim)
                     .lineLimit(1)
             }
@@ -429,7 +429,7 @@ struct ActivityTile: View {
                             + (covered < Self.days ? "\(covered) days" : "six weeks") + ". Nothing sent off this Mac.")
     }
 
-    /// Sequential single-hue ramp (v3 spec): one green, stepped by the day's share of the busiest day.
+    /// Sequential single-hue ramp: one green, stepped by the day's share of the busiest day.
     private static let stepOpacity: [Double] = [0, 0.35, 0.55, 0.78, 1]
 }
 
@@ -510,7 +510,6 @@ struct WritingObject: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         HStack(spacing: 2) {
             Text("Aa")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
@@ -518,13 +517,7 @@ struct WritingObject: View {
             WritingCaretLayer(color: NSColor(tint), active: isUp, animated: isUp && !reduceMotion)
                 .frame(width: 6, height: 16)
         }
-        .frame(width: 42, height: 34)
-        .background(shape.fill(isUp ? UI.surfaceRaised : UI.surfaceInset))
-        .overlay(shape.strokeBorder(UI.controlBorder, lineWidth: 1))
-        .background(shape.fill(UI.keyLedge).offset(y: isUp ? 2.5 : 0))
-        .offset(y: isUp ? 0 : 1.5)
-        .frame(height: 38, alignment: .top)
-        .animation(reduceMotion ? nil : UI.Motion.standard, value: isUp)
+        .keycapSlate(isUp: isUp, reduceMotion: reduceMotion)
     }
 }
 
@@ -536,15 +529,8 @@ struct VoiceObject: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         VoiceIdleBarsLayer(color: NSColor(tint), active: isUp, animated: isUp && !reduceMotion)
-            .frame(width: 42, height: 34)
-            .background(shape.fill(isUp ? UI.surfaceRaised : UI.surfaceInset))
-            .overlay(shape.strokeBorder(UI.controlBorder, lineWidth: 1))
-            .background(shape.fill(UI.keyLedge).offset(y: isUp ? 2.5 : 0))
-            .offset(y: isUp ? 0 : 1.5)
-            .frame(height: 38, alignment: .top)
-            .animation(reduceMotion ? nil : UI.Motion.standard, value: isUp)
+            .keycapSlate(isUp: isUp, reduceMotion: reduceMotion)
     }
 }
 
@@ -566,21 +552,8 @@ private struct VoiceIdleBarsLayer: NSViewRepresentable {
     }
 }
 
-private final class VoiceIdleBarsNSView: NSView {
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
-    var color: NSColor = .systemRed { didSet { if color != oldValue { rebuild() } } }
-    var active: Bool = true { didSet { if active != oldValue { rebuild() } } }
-    var animated: Bool = true { didSet { if animated != oldValue { rebuild() } } }
-    private var builtSize = CGSize.zero
-
-    override func layout() {
-        super.layout()
-        guard bounds.size != builtSize else { return }
-        builtSize = bounds.size
-        rebuild()
-    }
-
-    private func rebuild() {
+private final class VoiceIdleBarsNSView: TileLayerNSView {
+    override func rebuild() {
         guard let layer, bounds.width > 0 else { return }
         layer.sublayers?.forEach { $0.removeFromSuperlayer() }
         let heights: [CGFloat] = [7, 13, 18, 12, 8]
@@ -629,22 +602,8 @@ private struct WritingCaretLayer: NSViewRepresentable {
     }
 }
 
-private final class WritingCaretNSView: NSView {
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-    var color: NSColor = .systemBlue { didSet { if color != oldValue { rebuild() } } }
-    var active: Bool = true { didSet { if active != oldValue { rebuild() } } }
-    var animated: Bool = true { didSet { if animated != oldValue { rebuild() } } }
-    private var builtSize = CGSize.zero
-
-    override func layout() {
-        super.layout()
-        guard bounds.size != builtSize else { return }
-        builtSize = bounds.size
-        rebuild()
-    }
-
-    private func rebuild() {
+private final class WritingCaretNSView: TileLayerNSView {
+    override func rebuild() {
         guard let layer, bounds.width > 0 else { return }
         layer.sublayers?.forEach { $0.removeFromSuperlayer() }
         let h = bounds.height
@@ -693,15 +652,7 @@ struct ClipboardStack: View {
     var body: some View {
         let layers = Self.layers(for: count)
         ZStack(alignment: .bottomLeading) {
-            ForEach((0..<layers).reversed(), id: \.self) { layer in
-                let top = layer == 0
-                let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
-                shape.fill(top && isOn ? UI.surfaceRaised : UI.surfaceInset)
-                    .overlay(shape.strokeBorder(UI.controlBorder, lineWidth: 1))
-                    .background(shape.fill(top && isOn ? UI.keyLedge : Color.clear).offset(y: 2))
-                    .frame(width: 34, height: 26)
-                    .offset(x: CGFloat(layer) * 3.5, y: -CGFloat(layer) * 4)
-            }
+            StackedSlips(layers: layers, isOn: isOn)
             VStack(spacing: 2) {
                 Capsule()
                     .fill(UI.textTertiary.opacity(isOn ? 0.45 : 0.25))
@@ -732,16 +683,9 @@ struct WindowObject: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         WindowTileDiagram(layout: layout, tint: isUp ? tint : UI.textTertiary)
             .padding(6)
-            .frame(width: 42, height: 34)
-            .background(shape.fill(isUp ? UI.surfaceRaised : UI.surfaceInset))
-            .overlay(shape.strokeBorder(UI.controlBorder, lineWidth: 1))
-            .background(shape.fill(UI.keyLedge).offset(y: isUp ? 2.5 : 0))
-            .offset(y: isUp ? 0 : 1.5)
-            .frame(height: 38, alignment: .top)
-            .animation(reduceMotion ? nil : UI.Motion.standard, value: isUp)
+            .keycapSlate(isUp: isUp, reduceMotion: reduceMotion)
             .animation(reduceMotion ? nil : UI.Motion.standard, value: layout)
     }
 }
@@ -758,15 +702,7 @@ struct PromptsStack: View {
     var body: some View {
         let layers = min(3, max(1, count == 0 ? 1 : (count == 1 ? 1 : (count < 5 ? 2 : 3))))
         ZStack(alignment: .bottomLeading) {
-            ForEach((0..<layers).reversed(), id: \.self) { layer in
-                let top = layer == 0
-                let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
-                shape.fill(top && isOn ? UI.surfaceRaised : UI.surfaceInset)
-                    .overlay(shape.strokeBorder(UI.controlBorder, lineWidth: 1))
-                    .background(shape.fill(top && isOn ? UI.keyLedge : Color.clear).offset(y: 2))
-                    .frame(width: 34, height: 26)
-                    .offset(x: CGFloat(layer) * 3.5, y: -CGFloat(layer) * 4)
-            }
+            StackedSlips(layers: layers, isOn: isOn)
             HStack(spacing: 2.5) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 8.5, weight: .bold))
@@ -794,7 +730,7 @@ struct RedactObject: View {
     let isOn: Bool
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
         HStack(spacing: 2.5) {
             Image(systemName: "eye.slash").font(.system(size: 8.5, weight: .bold))
             Text(count > 99 ? "99+" : "\(count)")
@@ -818,7 +754,7 @@ struct CleanerObject: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous)
         ZStack {
             shape.fill(UI.surfaceRaised)
                 .overlay(shape.strokeBorder(UI.controlBorder, lineWidth: 1))
@@ -858,7 +794,7 @@ struct StorageDiscObject: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous)
         let free = disk.freeVolumeBytes
         let total = disk.totalVolumeBytes
         let usedRatio = total > 0 ? max(0.05, min(0.95, Double(total - free) / Double(total))) : 0.65
@@ -899,7 +835,7 @@ struct TelemetryWaveObject: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous)
         let cpuPct = stats.cpu.overallPercent
 
         ZStack {
@@ -1276,3 +1212,59 @@ struct MenuBarCup: View {
     .background(UI.detailBackground)
 }
 #endif
+
+// MARK: - Shared tile pieces
+
+private extension View {
+    /// The Writing and Voice keycap: a 42×34 slate that stands on its ledge
+    /// while the module is ready and sits flat while it's off.
+    func keycapSlate(isUp: Bool, reduceMotion: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: UI.controlRadius, style: .continuous)
+        return frame(width: 42, height: 34)
+            .background(shape.fill(isUp ? UI.surfaceRaised : UI.surfaceInset))
+            .overlay(shape.strokeBorder(UI.controlBorder, lineWidth: 1))
+            .background(shape.fill(UI.keyLedge).offset(y: isUp ? 2.5 : 0))
+            .offset(y: isUp ? 0 : 1.5)
+            .frame(height: 38, alignment: .top)
+            .animation(reduceMotion ? nil : UI.Motion.standard, value: isUp)
+    }
+}
+
+/// The fanned slips behind the Clipboard and Snippets tiles; the top one is
+/// raised while the module is on.
+private struct StackedSlips: View {
+    let layers: Int
+    let isOn: Bool
+
+    var body: some View {
+        ForEach((0..<layers).reversed(), id: \.self) { layer in
+            let top = layer == 0
+            let shape = RoundedRectangle(cornerRadius: UI.keycapRadius, style: .continuous)
+            shape.fill(top && isOn ? UI.surfaceRaised : UI.surfaceInset)
+                .overlay(shape.strokeBorder(UI.controlBorder, lineWidth: 1))
+                .background(shape.fill(top && isOn ? UI.keyLedge : Color.clear).offset(y: 2))
+                .frame(width: 34, height: 26)
+                .offset(x: CGFloat(layer) * 3.5, y: -CGFloat(layer) * 4)
+        }
+    }
+}
+
+/// A click-through view whose Core Animation layers are redrawn when its
+/// colour, state or size changes. Subclasses draw in `rebuild()`.
+private class TileLayerNSView: NSView {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    var color: NSColor = .clear { didSet { if color != oldValue { rebuild() } } }
+    var active: Bool = true { didSet { if active != oldValue { rebuild() } } }
+    var animated: Bool = true { didSet { if animated != oldValue { rebuild() } } }
+    private var builtSize = CGSize.zero
+
+    override func layout() {
+        super.layout()
+        guard bounds.size != builtSize else { return }
+        builtSize = bounds.size
+        rebuild()
+    }
+
+    func rebuild() {}
+}

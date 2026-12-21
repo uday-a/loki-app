@@ -943,20 +943,7 @@ public final class SpeechToTextService {
     /// press always starts fresh.
     func recover(reason: String, notice message: String? = nil) {
         log.error("recovering: \(reason, privacy: .public)")
-        startupState.invalidate()                       // invalidate any start in flight
-        (analyzerEngine as? LocalSpeechEngine)?.cancel()
-        if #available(macOS 26.0, *), let engine = analyzerEngine as? SpeechAnalyzerEngine {
-            engine.invalidate()
-            Task { await engine.cancel() }
-        }
-        analyzerEngine = nil
-        tearDownAudioEngine()
-        recognitionTask?.cancel()
-        recognitionTask = nil
-        isRecording = false
-        isProcessing = false
-        isDeliveringTranscript = false
-        releaseTargetLatch.reset()
+        dropRecording()
         indicatorPending = false
         heldByGesture = false
         isDownloadingModel = false
@@ -1067,8 +1054,10 @@ public final class SpeechToTextService {
         RunLoop.main.add(timer, forMode: .common)
     }
 
-    public func cancelRecording() {
-        startupState.invalidate()                       // invalidate starts across every await
+    /// Ends whatever dictation is under way without delivering text: any start
+    /// still in flight is invalidated, engines and audio are let go.
+    private func dropRecording() {
+        startupState.invalidate()
         (analyzerEngine as? LocalSpeechEngine)?.cancel()
         if #available(macOS 26.0, *), let engine = analyzerEngine as? SpeechAnalyzerEngine {
             engine.invalidate()
@@ -1082,6 +1071,10 @@ public final class SpeechToTextService {
         isProcessing = false
         isDeliveringTranscript = false
         releaseTargetLatch.reset()
+    }
+
+    public func cancelRecording() {
+        dropRecording()
         heldByGesture = false
         isDownloadingModel = false
         indicatorPending = false

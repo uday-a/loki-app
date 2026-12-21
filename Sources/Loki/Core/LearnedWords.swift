@@ -339,14 +339,6 @@ final class LearnedWords {
 
     private func save() {
         guard let fileURL, let data = try? JSONEncoder().encode(store) else { return }
-        let fm = FileManager.default
-        try? fm.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true,
-                                attributes: [.posixPermissions: 0o700])
-        try? data.write(to: fileURL, options: [.atomic])
-        try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
-        var url = fileURL
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? url.setResourceValues(values)
+        PrivateFile.write(data, to: fileURL)
     }
 }

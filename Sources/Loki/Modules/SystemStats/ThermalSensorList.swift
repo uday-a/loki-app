@@ -28,7 +28,7 @@ struct ThermalSensorList: View {
                             }
                         }
                         .font(.callout)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, UI.spaceXS)
                     } label: {
                         HStack(spacing: 7) {
                             Image(systemName: part.symbol).frame(width: 18)

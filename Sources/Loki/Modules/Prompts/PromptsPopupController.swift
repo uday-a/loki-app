@@ -21,16 +21,7 @@ public final class PromptsPopupModel {
             }
         }
     }
-    struct Rewrite: Equatable {
-        let id = UUID()
-        let promptID: UUID
-        let tone: TonePreset
-        var text = ""
-        var isDone = false
-        var failed = false
-        /// Shown instead of the engine message (too long to rewrite).
-        var failureText: String? = nil
-    }
+    typealias Rewrite = PopupToneRewrite
     var rewrite: Rewrite?
     var confirmingDeleteID: UUID? = nil
     var openCount = 0
@@ -58,14 +49,7 @@ public final class PromptsPopupController {
     public static let shared = PromptsPopupController()
     public static let size = CGSize(width: 440, height: 420)
 
-    public enum KeyAction: Equatable {
-        case close, paste, copyOnly, togglePin, up, down, deleteBackward, deleteItem
-        case quickPaste(Int)
-        case rewrite(Int)
-        case type(String)
-        case ignore
-        case passThrough
-    }
+    public typealias KeyAction = PopupListKeyAction
 
     nonisolated static func pasteTargetPID(
         copyOnly: Bool,
@@ -76,16 +60,7 @@ public final class PromptsPopupController {
         return targetPID
     }
 
-    nonisolated private static let digitKeyCodes: [Int64] = [18, 19, 20, 21, 23, 22, 26, 28, 25]
-
-    public struct LetterKeys: Equatable, Sendable {
-        public var p: Int64 = 35
-        public var n: Int64 = 45
-        public init(p: Int64 = 35, n: Int64 = 45) {
-            self.p = p
-            self.n = n
-        }
-    }
+    public typealias LetterKeys = PopupLetterKeys
 
     nonisolated public static func keyAction(
         keyCode: Int64,
@@ -93,49 +68,27 @@ public final class PromptsPopupController {
         characters: String,
         letters: LetterKeys = LetterKeys()
     ) -> KeyAction {
-        let command = flags.contains(.maskCommand)
-        let control = flags.contains(.maskControl)
-        let option = flags.contains(.maskAlternate)
-        switch keyCode {
-        case 53: return .close
-        case 36, 76:
-            return option ? .copyOnly : .paste
-        case 126: return .up
-        case 125: return .down
-        case 51: return option || command ? .deleteItem : .deleteBackward
-        default: break
-        }
-        if control {
-            switch keyCode {
-            case letters.n: return .down
-            case letters.p: return .up
-            default: return .passThrough
-            }
-        }
-        if command {
-            if let index = digitKeyCodes.firstIndex(of: keyCode) { return .quickPaste(index + 1) }
-            if keyCode == letters.p { return .togglePin }
-            return .passThrough
-        }
-        if option, let index = digitKeyCodes.prefix(4).firstIndex(of: keyCode) { return .rewrite(index + 1) }
-        if !characters.isEmpty, !characters.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) {
-            return .type(characters)
-        }
-        return .ignore
+        PopupPanelHost.keyAction(keyCode: keyCode, flags: flags, characters: characters,
+                                 letters: letters, shiftPastesPlain: false)
     }
 
     let model = PromptsPopupModel()
-    private var panel: KeyablePanel?
-    private var monitors: [Any] = []
     public private(set) var isPresented = false
     private var copyOnly = false
     private var targetPID: pid_t?
     private var rewriteTask: Task<Void, Never>?
     private var letters = LetterKeys()
 
-    private lazy var keyTap = KeyConsumerTap { [weak self] keyCode, flags, characters, isRepeat in
-        self?.handle(keyCode: keyCode, flags: flags, characters: characters, isRepeat: isRepeat) ?? false
-    }
+    private lazy var host = PopupPanelHost(
+        size: Self.size,
+        handleKey: { [weak self] keyCode, flags, characters, isRepeat in
+            self?.handle(keyCode: keyCode, flags: flags, characters: characters, isRepeat: isRepeat) ?? false
+        },
+        onOutsideClick: { [weak self] in self?.hide() }
+    )
+
+    /// Nil while hidden: the panel and its views are released on hide.
+    var panel: NSPanel? { host.panel }
 
     private init() {}
 
@@ -145,45 +98,17 @@ public final class PromptsPopupController {
 
     public func show() {
         guard PromptStore.shared.isEnabled, !isPresented else { return }
-        let panel = makePanelIfNeeded()
         targetPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        letters = LetterKeys(
-            p: Int64(KeyboardLayout.keyCode(for: "p", ansi: 35)),
-            n: Int64(KeyboardLayout.keyCode(for: "n", ansi: 45))
-        )
+        letters = .current()
         model.query = ""
         model.selection = 0
         model.openCount += 1
-        position(panel)
-        let targetFrame = panel.frame
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        if reduceMotion {
-            panel.alphaValue = 1
-        } else {
-            panel.alphaValue = 0
-            panel.setFrame(NSRect(origin: CGPoint(x: targetFrame.origin.x, y: targetFrame.origin.y - 4), size: targetFrame.size), display: true)
-        }
-        isPresented = true
-
         copyOnly = NSApp.isActive
-        keyTap.start()
-        let tapInstalled = keyTap.isActive && !IsSecureEventInputEnabled() && !copyOnly
-        if tapInstalled {
-            panel.orderFrontRegardless()
-        } else {
-            keyTap.stop()
-            panel.allowsKeyWindow = true
-            panel.makeKeyAndOrderFront(nil)
-        }
-        if !reduceMotion {
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = UI.Motion.keyboardEnter
-                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-                panel.animator().alphaValue = 1
-                panel.animator().setFrame(targetFrame, display: true)
-            }
-        }
-        installMonitors(withLocalKeys: !tapInstalled)
+        isPresented = true
+        let content = FirstMouseHostingView(rootView: PromptsPopupView(model: model) { [weak self] item in
+            self?.paste(item)
+        })
+        host.present(content: content, at: origin(), copyOnly: copyOnly)
         announce(model.results.isEmpty ? "Snippets, empty."
                  : "Snippets, \(model.results.count) items. Type to search, arrows to choose, Return to paste.")
     }
@@ -195,17 +120,7 @@ public final class PromptsPopupController {
         isPresented = false
         InfoTooltipPanel.shared.dismissAll()
         cancelRewrite()
-        if passingKeyThrough {
-            keyTap.stopWhenReleased(passingActiveKeyThrough: true)
-        } else {
-            byKey ? keyTap.stopWhenReleased() : keyTap.stop()
-        }
-        for m in monitors { NSEvent.removeMonitor(m) }
-        monitors.removeAll()
-        panel?.allowsKeyWindow = false
-        panel?.orderOut(nil)
-        panel?.contentView = nil
-        panel = nil
+        host.dismiss(byKey: byKey, passingKeyThrough: passingKeyThrough)
     }
 
     private func cancelRewrite() {
@@ -215,48 +130,16 @@ public final class PromptsPopupController {
         model.confirmingDeleteID = nil
     }
 
-    private func position(_ panel: NSPanel) {
+    /// Next to the caret when the app exposes it, else the middle of the screen.
+    private func origin() -> CGPoint {
         let caret = AccessibilityService.shared.getCaretContext()
         let screen = NSScreen.screens.first { $0.frame.intersects(caret.screenRect) }
             ?? NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) }
             ?? NSScreen.main ?? NSScreen.screens.first
-        guard let visible = screen?.visibleFrame else { return }
-        let origin: CGPoint = FloatingPanelController.hasValidCaretOrigin(caret.screenRect)
+        guard let visible = screen?.visibleFrame else { return .zero }
+        return FloatingPanelController.hasValidCaretOrigin(caret.screenRect)
             ? FloatingPanelController.panelOrigin(caretRect: caret.screenRect, panelSize: Self.size, visibleFrame: visible)
             : CGPoint(x: visible.midX - Self.size.width / 2, y: visible.midY - Self.size.height / 2)
-        panel.setFrame(NSRect(origin: origin, size: Self.size), display: true)
-    }
-
-    private func installMonitors(withLocalKeys: Bool) {
-        let outsideMouse: (NSEvent) -> Void = { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self, let panel = self.panel, !panel.frame.contains(NSEvent.mouseLocation) else { return }
-                self.hide()
-            }
-        }
-        if let m = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown], handler: outsideMouse) {
-            monitors.append(m)
-        }
-        if let m = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown], handler: { event in
-            outsideMouse(event)
-            return event
-        }) {
-            monitors.append(m)
-        }
-        if withLocalKeys, let m = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
-            let flags = CGEventFlags(rawValue: UInt64(event.modifierFlags.rawValue))
-            let handled = MainActor.assumeIsolated {
-                self?.handle(
-                    keyCode: Int64(event.keyCode),
-                    flags: flags,
-                    characters: event.characters ?? "",
-                    isRepeat: event.isARepeat
-                ) ?? false
-            }
-            return handled ? nil : event
-        }) {
-            monitors.append(m)
-        }
     }
 
     private func handle(keyCode: Int64, flags: CGEventFlags, characters: String, isRepeat: Bool) -> Bool {
@@ -293,7 +176,7 @@ public final class PromptsPopupController {
             } else {
                 hide(byKey: true)
             }
-        case .paste:
+        case .paste, .pastePlain:
             if results.indices.contains(model.selection) {
                 paste(results[model.selection])
             } else {
@@ -379,10 +262,10 @@ public final class PromptsPopupController {
     }
 
     private func paste(_ prompt: SavedPrompt) {
-        if let rewrite = model.rewrite, rewrite.promptID == prompt.id, !rewrite.isDone {
+        if let rewrite = model.rewrite, rewrite.itemID == prompt.id, !rewrite.isDone {
             return
         }
-        let overrideText = (model.rewrite?.promptID == prompt.id && model.rewrite?.isDone == true && model.rewrite?.failed == false)
+        let overrideText = (model.rewrite?.itemID == prompt.id && model.rewrite?.isDone == true && model.rewrite?.failed == false)
             ? model.rewrite?.text : nil
         let intendedPID = Self.pasteTargetPID(
             copyOnly: copyOnly,
@@ -395,7 +278,7 @@ public final class PromptsPopupController {
             FeedbackPill.shared.show("Copied snippet", symbol: "doc.on.doc.fill", tint: UI.promptsAccent)
         }
         guard let intendedPID else { copyPrompt(); return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + PopupPanelHost.closeBeforePaste) {
             guard let targetPID = Self.pasteTargetPID(
                 copyOnly: false,
                 targetPID: intendedPID,
@@ -406,10 +289,10 @@ public final class PromptsPopupController {
     }
 
     private func copy(_ prompt: SavedPrompt) {
-        if let rewrite = model.rewrite, rewrite.promptID == prompt.id, !rewrite.isDone {
+        if let rewrite = model.rewrite, rewrite.itemID == prompt.id, !rewrite.isDone {
             return
         }
-        let overrideText = (model.rewrite?.promptID == prompt.id && model.rewrite?.isDone == true && model.rewrite?.failed == false)
+        let overrideText = (model.rewrite?.itemID == prompt.id && model.rewrite?.isDone == true && model.rewrite?.failed == false)
             ? model.rewrite?.text : nil
         hide(byKey: true)
         PromptStore.shared.copyToClipboard(prompt, textOverride: overrideText)
@@ -418,54 +301,18 @@ public final class PromptsPopupController {
 
     private func startRewrite(_ prompt: SavedPrompt, tone: TonePreset) {
         rewriteTask?.cancel()
-        if model.rewrite?.promptID == prompt.id, model.rewrite?.tone == tone, model.rewrite?.isDone == true {
+        // The same tone again on a finished rewrite puts the original back.
+        if model.rewrite?.itemID == prompt.id, model.rewrite?.tone == tone, model.rewrite?.isDone == true {
             model.rewrite = nil
             return
         }
-        var state = PromptsPopupModel.Rewrite(promptID: prompt.id, tone: tone)
-        let requestID = state.id
-        // Same limit as the clipboard popup: a long template would come back cut off.
-        if prompt.content.count > ClipboardPopupController.maxToneRewriteCharacters {
-            state.failed = true
-            state.isDone = true
-            state.failureText = ClipboardPopupView.rewriteTooLong
-            model.rewrite = state
-            announce(ClipboardPopupView.rewriteTooLong)
-            return
-        }
-        model.rewrite = state
-        announce("Rewriting, \(tone.displayTitle)")
-        let text = prompt.content
-        let lang = LanguagePreferences.shared.writingCode
-        rewriteTask = Task { [weak self] in
-            var full = ""
-            do {
-                for try await token in MLXClient.shared.streamRephrase(text: text, tone: tone, language: lang) {
-                    guard !Task.isCancelled, let self, self.model.rewrite?.id == requestID else { return }
-                    full += token
-                    self.model.rewrite?.text = full
-                }
-                guard let self, self.model.rewrite?.id == requestID else { return }
-                let clean = SuggestionsViewModel.sanitizedGeneratedText(full)
-                self.model.rewrite?.text = clean
-                self.model.rewrite?.failed = clean.isEmpty
-                self.model.rewrite?.isDone = true
-                self.announce(clean.isEmpty ? PromptsPopupView.rewriteFailed
-                              : "Ready: \(clean.prefix(300)). Return pastes it, Escape goes back.")
-            } catch {
-                guard !Task.isCancelled, let self, self.model.rewrite?.id == requestID else { return }
-                self.model.rewrite?.failed = true
-                self.model.rewrite?.isDone = true
-                self.announce(PromptsPopupView.rewriteFailed)
-            }
-        }
+        rewriteTask = PopupToneRewrite.run(itemID: prompt.id, text: prompt.content, tone: tone,
+                                           read: { [weak self] in self?.model.rewrite },
+                                           write: { [weak self] in self?.model.rewrite = $0 })
     }
 
     private func announce(_ text: String) {
-        guard NSWorkspace.shared.isVoiceOverEnabled else { return }
-        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
-                             userInfo: [.announcement: text,
-                                        .priority: NSAccessibilityPriorityLevel.high.rawValue])
+        PopupPanelHost.announce(text)
     }
 
     private func announceSelection() {
@@ -479,28 +326,6 @@ public final class PromptsPopupController {
     }
 
     public func syncAppearance(_ appearance: NSAppearance?) {
-        panel?.appearance = appearance
-    }
-
-    private func makePanelIfNeeded() -> KeyablePanel {
-        if let panel { return panel }
-        let panel = KeyablePanel(
-            contentRect: NSRect(origin: .zero, size: Self.size),
-            styleMask: [.nonactivatingPanel, .borderless],
-            backing: .buffered,
-            defer: false
-        )
-        panel.level = .popUpMenu
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.hidesOnDeactivate = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
-        panel.appearance = MainWindowModel.shared.appearance.nsAppearance
-        panel.contentView = FirstMouseHostingView(rootView: PromptsPopupView(model: model) { [weak self] item in
-            self?.paste(item)
-        })
-        self.panel = panel
-        return panel
+        host.syncAppearance(appearance)
     }
 }

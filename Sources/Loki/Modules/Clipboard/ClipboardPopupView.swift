@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The history popup in the v2 object style: on glass, a sunk search well,
+/// The history popup in the object style: on glass, a sunk search well,
 /// and one slip per copy — the chosen one raised on its ledge and showing
 /// more of its text.
 struct ClipboardPopupView: View {
@@ -64,7 +64,7 @@ struct ClipboardPopupView: View {
                             .font(UI.secondaryFont.monospacedDigit())
                             .foregroundStyle(UI.textTertiary)
                         if let rewrite = model.rewrite, rewrite.itemID == item.id {
-                            rewriteView(rewrite)
+                            PopupRewriteSlip(rewrite: rewrite, accent: UI.clipboardAccent)
                         }
                         if model.confirmingDeleteID == item.id {
                             PopupDeleteConfirm(question: "Delete this copy?",
@@ -101,33 +101,6 @@ struct ClipboardPopupView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// The tone version, streaming into a sunk well under the original
-    /// (raised once it's ready to paste, like the rephrase card's slip).
-    private func rewriteView(_ rewrite: ClipboardPopupModel.Rewrite) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(rewrite.tone.displayTitle)
-                .font(UI.captionFont)
-                .foregroundStyle(UI.clipboardAccent)
-            Group {
-                if rewrite.failed {
-                    Text(rewrite.failureText ?? Self.rewriteFailed)
-                        .foregroundColor(UI.stateError)
-                } else if rewrite.text.isEmpty {
-                    Text("Rewriting…").foregroundColor(UI.textTertiary)
-                } else {
-                    Text(rewrite.text).foregroundColor(UI.textPrimary)
-                        + Text(rewrite.isDone ? "" : " ▍").foregroundColor(UI.clipboardAccent)
-                }
-            }
-            .font(UI.bodyFont)
-            .lineLimit(5)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(UI.spaceSM)
-        .objectSlip(isUp: rewrite.isDone && !rewrite.failed)
-    }
-
     private var emptyState: some View {
         PopupEmptyState(title: model.query.isEmpty ? "Nothing copied yet" : "No matching copies",
                         hint: model.query.isEmpty ? "Copy something and it shows up here" : "Try a different word")
@@ -148,8 +121,8 @@ struct ClipboardPopupView: View {
 
     // MARK: - Text (pure, tested)
 
-    static let rewriteFailed = "Couldn't rewrite. Start the engine in Models."
-    static let rewriteTooLong = "Too long to rewrite here. Return uses the original."
+    static let rewriteFailed = PopupToneRewrite.failedMessage
+    static let rewriteTooLong = PopupToneRewrite.tooLongMessage
     static let rewriteTextOnly = "Only text can be rewritten"
 
     /// The same four keys, in the same order, as the prompts popup. Return is

@@ -139,22 +139,25 @@ public struct GlassyAreaChart: View {
 
 // MARK: - 2. Concentric Activity Rings (Apple Activity / Radial chart inspired)
 
+/// One coloured share of a chart: a ring (value 0...1), a bar segment or a donut slice.
+public struct ChartPart: Identifiable, Sendable {
+    public let id: String
+    public let value: Double
+    public let color: Color
+    public let label: String
+
+    public init(id: String, value: Double, color: Color, label: String) {
+        self.id = id
+        self.value = value
+        self.color = color
+        self.label = label
+    }
+}
+
 /// Concentric circular activity rings displaying multiple simultaneous metrics
 /// (e.g., Performance Cores, Efficiency Cores, Neural Engine / GPU).
 public struct ConcentricActivityRings: View {
-    public struct Ring: Identifiable, Sendable {
-        public let id: String
-        public let value: Double // 0.0 ... 1.0
-        public let color: Color
-        public let label: String
-
-        public init(id: String, value: Double, color: Color, label: String) {
-            self.id = id
-            self.value = value
-            self.color = color
-            self.label = label
-        }
-    }
+    public typealias Ring = ChartPart
 
     public let rings: [Ring]
     public let centerLabel: String?
@@ -326,19 +329,7 @@ public struct MicroSparkline: View {
 
 /// Segmented horizontal bar showing resource breakdown (e.g. App storage composition).
 public struct SegmentedDistributionBar: View {
-    public struct Segment: Identifiable, Sendable {
-        public let id: String
-        public let value: Double
-        public let color: Color
-        public let label: String
-
-        public init(id: String, value: Double, color: Color, label: String) {
-            self.id = id
-            self.value = value
-            self.color = color
-            self.label = label
-        }
-    }
+    public typealias Segment = ChartPart
 
     public let segments: [Segment]
     public let height: CGFloat
@@ -429,19 +420,7 @@ public struct WeeklyActivityBarChart: View {
 
 /// Translucent donut chart with multi-slice angle math, center summary, and specular bevels.
 public struct GlassyDonutChart: View {
-    public struct Slice: Identifiable, Sendable {
-        public let id: String
-        public let value: Double
-        public let color: Color
-        public let label: String
-
-        public init(id: String, value: Double, color: Color, label: String) {
-            self.id = id
-            self.value = value
-            self.color = color
-            self.label = label
-        }
-    }
+    public typealias Slice = ChartPart
 
     public let slices: [Slice]
     public let centerValue: String?
